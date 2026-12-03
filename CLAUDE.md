@@ -3,7 +3,7 @@
 App interna de un trader de maní (Córdoba, AR). Cruza demandas de clientes con
 ofertas de proveedores, gestiona empresas, agenda y cotizaciones.
 
-**Versión actual: 4.56.0**
+**Versión actual: 4.57.0**
 
 ---
 
@@ -299,6 +299,27 @@ desde la app.
 
 ## Historial
 
+- **4.57.0** — Responsive en todas las pantallas (320px → 2560px+).
+  - **Bug de raíz**: en pantallas de hasta 768px, **Demandas, Ofertas a clientes y Disponibilidades** se
+    ensanchaban a 700–1100px (había que scrollear de costado). La fila de filtros (`overflow-x:auto`,
+    `nowrap`) estiraba `.main` porque un hijo flex tiene `min-width:auto`. Fix: `.main,.content{min-width:0}`.
+  - **Barra superior** (`.topbar-left`, `#sync-btn`): el título se corta con "…"; a ≤400px el botón Sincronizar
+    queda solo con el ícono (44px) y se oculta la hora del último sync. (A 320px se salía de la pantalla.)
+  - **Pantallas grandes**: `.content` con `max-width:1480px` centrado (1700px desde 2200px) y letra base
+    14px desde 1700px / 15px desde 2200px, para que no se estire de punta a punta.
+  - **Texto**: piso de 11px en etiquetas, pastillas y fechas que estaban en 9–10.5px (incl. vista compacta,
+    que tiene reglas más específicas) y en el pie del menú; etiquetas de la barra inferior a 11px.
+  - **Táctil**: campos de formulario a 44px de alto, botones a 40px (≤768px), ‹ › del calendario a 44px,
+    menú lateral y chips más altos con `pointer:coarse` (iPad/tablets con el menú fijo).
+  - **Teléfono acostado / ventanas bajas** (`max-height:500px`): barra superior no fija, barra inferior
+    compacta en fila, modales hasta 96% del alto. **dvh**: menú y modales usan `100dvh`/`90dvh` para que la
+    barra del navegador del celular no tape lo de abajo. Textos largos con `overflow-wrap:anywhere`.
+  - **Cómo se probó**: `tools/responsive-harness.html` (herramienta de desarrollo, no se sube) carga la app en
+    iframes de 20 tamaños (de 320×568 a 2560×1440, incl. horizontales de 568×320 a 932×430), le inyecta datos
+    de ejemplo y mide desbordes/cortes/controles chicos en las 9 secciones y 10 ventanas: **380 mediciones, 0
+    desbordes** (antes: Demandas 1080px a 360px de ancho). Se sirve con `python -m http.server` desde la
+    carpeta del proyecto y se abre `/tools/responsive-harness.html`; `run([[w,h],...],'views'|'modals'|'both')`.
+  - Copia previa: `C:\pm-backup-v4.56.0`.
 - **4.56.0** — El grado del texto del pedido ya NO se asume: sin grado cargado, no hay línea de grado.
   - Se revierte la parte de 4.53.0 que ponía `Grado: A` cuando el pedido no tenía grado. Ahora `gradoPedido(g)`
     devuelve `''` si no hay grado y `generarPedido` **omite la línea**. Si hay grado, sigue igual: sale A, B o C

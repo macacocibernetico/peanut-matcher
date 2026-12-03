@@ -936,6 +936,75 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield;}
 .chip-pi-l{flex:0 1 auto;max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .chip-pi-u{font-size:11px;color:var(--text3);}
 .chip-pi input{flex:1;min-width:0;width:100%;border:1.5px solid var(--border2);background:var(--bg2);color:var(--text);border-radius:var(--r);padding:6px 8px;font:inherit;font-size:13px;min-height:36px;}
+
+/* 4.57.0 · responsive en todas las pantallas (320px → 2560px+) */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+/* Causa de que Demandas / Ofertas a clientes / Disponibilidades se ensancharan a 700–1100px en el celular:
+   un hijo flex con contenido ancho (la fila de filtros) estiraba .main. min-width:0 deja que se achique. */
+.main,.content{min-width:0;}
+.content{width:100%;max-width:1480px;margin-left:auto;margin-right:auto;}
+.content img,.content video,.content canvas{max-width:100%;height:auto;}
+.mcard,.emp-card,.card,.fu-panel,.ofgroup{min-width:0;}
+.mname,.emp-name,.cname,.nota-txt,.agev-tit,.agev-emp,.fu-comment,.dvalue,.ct-chip,.emp-meta{overflow-wrap:anywhere;}
+.topbar-left{display:flex;align-items:center;gap:12px;min-width:0;flex:1 1 auto;}
+.topbar-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+.topbar-right{flex:0 0 auto;}
+/* piso de legibilidad: nada de texto informativo bajo 11px (solo se tocan las que hoy están por debajo) */
+.sup-pill,.fu-date,.fu-panel-count,.cdate,.cprice,.calc-sec,.ofg-lbl,.ofgroup-count,.mfield-opt,.active-badge,.inactive-badge,.agev-pers,.agev-emp{font-size:11px;}
+@media(min-width:769px){.mtag,.ftag,.nav-lbl,.dlabel,.rpill,.cal-pill,.tab-count,.logo-sub{font-size:11px;}}
+/* pantallas altas y cortas: que 100vh no tape lo de abajo con la barra del navegador del celular */
+@supports(height:100dvh){
+  .sidebar{min-height:100dvh;height:100dvh;}
+  .modal{max-height:90dvh;}
+}
+/* celulares y tablets chicas */
+@media(max-width:768px){
+  .tabbar-item{font-size:11px;}
+  .topbar-title{font-size:15px;}
+  .modal{max-height:92vh;}
+  @supports(height:100dvh){.modal{max-height:92dvh;}}
+  .mselect,.minput,.mtextarea,.cfg-input{min-height:44px;}
+  .btn{min-height:40px;}
+  .cal-nav .btn{min-width:44px;justify-content:center;}
+  .content{padding-bottom:calc(14px + 58px + env(safe-area-inset-bottom,0px));}
+}
+/* 360px y menos: el botón Sincronizar queda solo con el ícono y se oculta la hora del último sync */
+@media(max-width:400px){
+  #sync-btn .btn-txt,#last-sync{display:none;}
+  #sync-btn,.topbar .icon-btn{min-width:44px;justify-content:center;padding-left:10px;padding-right:10px;}
+  .topbar{padding:8px 10px;gap:8px;}
+  .topbar-left{gap:8px;}
+  .content{padding-left:10px;padding-right:10px;}
+}
+@media(max-width:340px){
+  .topbar-title{font-size:14px;}
+}
+/* las reglas de la vista compacta son más específicas: se igualan para que el piso de 11px también les llegue */
+.crow .csup .sup-pill,.crow .cdate,.crow .cprice{font-size:11px;}
+/* pantallas táctiles de cualquier tamaño (iPad, tablets): controles cómodos para el dedo */
+@media(pointer:coarse){
+  .cal-nav .btn{min-width:44px;justify-content:center;}
+  .nav-item{padding-top:12px;padding-bottom:12px;}
+  .type-chip,.chip{min-height:44px;}
+  .btn{min-height:40px;}
+}
+/* teléfono acostado y ventanas bajas: la barra de arriba no tapa media pantalla y la de abajo se compacta */
+@media(max-height:500px) and (max-width:950px){
+  .topbar{position:static;}
+  .tabbar-item{min-height:44px;flex-direction:row;gap:6px;justify-content:center;padding:4px 2px;}
+  .tabbar-item .ti{font-size:16px;}
+  .content{padding-bottom:calc(14px + 46px + env(safe-area-inset-bottom,0px));}
+  .modal{max-height:96vh;}
+  @supports(height:100dvh){.modal{max-height:96dvh;}}
+}
+/* pantallas muy grandes: el contenido no se estira de punta a punta, y la letra base sube un poco */
+@media(min-width:1700px){
+  body{font-size:14px;}
+}
+@media(min-width:2200px){
+  body{font-size:15px;}
+  .content{max-width:1700px;}
+}
 </style>
 </head>
 <body>
@@ -1364,23 +1433,23 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield;}
       <span class="sdot err" id="sheet-dot"></span>
       <span class="stext" id="sheet-status-text">Sin conectar</span>
     </div>
-    <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);font-size:10px;color:var(--text3);font-family:var(--mono);display:flex;justify-content:space-between;align-items:center;">
+    <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);font-size:11px;color:var(--text3);font-family:var(--mono);display:flex;justify-content:space-between;align-items:center;">
       <span>Peanut Matcher</span>
-      <span id="ver-pill" style="background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:1px 6px;">v4.56.0</span>
+      <span id="ver-pill" style="background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:1px 6px;">v4.57.0</span>
     </div>
   </div>
 </aside>
 
 <main class="main">
   <div class="topbar">
-    <div style="display:flex;align-items:center;gap:12px;">
+    <div class="topbar-left">
       <span class="ham" onclick="toggleSidebar()">&#9776;</span>
       <span class="topbar-title" id="view-title">Buscar Matches</span>
     </div>
     <div class="topbar-right">
       <span style="font-size:11px;color:var(--text3);font-family:var(--mono);" id="last-sync">—</span>
       <button class="btn icon-btn" id="theme-btn" onclick="toggleTheme()" title="Cambiar tema claro/oscuro">🌙</button>
-      <button class="btn" onclick="loadSheetData()">&#8635; Sincronizar</button>
+      <button class="btn" id="sync-btn" onclick="loadSheetData()" title="Sincronizar con la planilla" aria-label="Sincronizar con la planilla"><span aria-hidden="true">&#8635;</span><span class="btn-txt"> Sincronizar</span></button>
     </div>
   </div>
   <div class="content" id="content">
@@ -1458,7 +1527,7 @@ function initTheme(){
 initTheme(); // se aplica ya, antes de pintar, para que no haya destello
 
 // ── APP VERSION / UPDATE GATE ────────────────────────────────────────────────
-var APP_VERSION='4.56.0';
+var APP_VERSION='4.57.0';
 // Compares dotted versions: returns true if a < b
 function verLt(a,b){
   var pa=(''+a).split('.').map(Number),pb=(''+b).split('.').map(Number);
