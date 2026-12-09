@@ -3,7 +3,7 @@
 App interna de un trader de maní (Córdoba, AR). Cruza demandas de clientes con
 ofertas de proveedores, gestiona empresas, agenda y cotizaciones.
 
-**Versión actual: 4.57.0**
+**Versión actual: 4.58.0**
 
 ---
 
@@ -299,6 +299,22 @@ desde la app.
 
 ## Historial
 
+- **4.58.0** — Demandas / Ofertas a clientes: filtro por **proveedor al que se le ofreció o pidió cotización**.
+  - Fila nueva "Proveedor:" en los filtros (debajo de Interés y Cliente) con un desplegable: **Todos los
+    proveedores**, **Sin proveedor (todavía no se ofreció)** y la lista de los proveedores que aparecen en
+    la sección actual (`buildDemFilters`). Filtra con `demProvMatch(g,f)` sobre `chipsEfectivos` (la lista de
+    "Gestionar proveedores" + los pedidos viejos que solo tenían la columna Supplier): entra el pedido si
+    ese proveedor está en su lista, con cualquier estado (pendiente, interesado o rechazado); sin
+    distinguir mayúsculas. Cuenta en "✕ Limpiar (n)" (`demFilterProv`, `clearDemFilters`).
+  - `setDemFilter` ahora redibuja la barra de filtros (`renderDemandas`): el filtro activo se marca (borde y
+    fondo naranja) y aparece "✕ Limpiar" al elegir en cualquier desplegable (antes solo se actualizaba la
+    lista y el botón no aparecía hasta otro redibujo).
+  - **Responsive** (`.dem-prov-row`, `.dem-prov-sel`): en escritorio etiqueta + desplegable de hasta 420px en
+    la misma fila; a ≤560px la etiqueta va arriba y el desplegable ocupa todo el ancho (44px de alto, 16px de
+    letra para que iOS no haga zoom), sin quedar escondido al final de la fila deslizable. Medido con el
+    probador: 108 mediciones (Demandas y Ofertas a clientes × 18 tamaños × 3 estados del filtro, con un
+    proveedor de nombre larguísimo) sin desbordes.
+  - Test nuevo: `tools/tests/filtro-proveedor.js` (12). Copia previa: `C:\pm-backup-v4.57.0`.
 - **4.57.0** — Responsive en todas las pantallas (320px → 2560px+).
   - **Bug de raíz**: en pantallas de hasta 768px, **Demandas, Ofertas a clientes y Disponibilidades** se
     ensanchaban a 700–1100px (había que scrollear de costado). La fila de filtros (`overflow-x:auto`,

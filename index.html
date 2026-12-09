@@ -1005,6 +1005,17 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
   body{font-size:15px;}
   .content{max-width:1700px;}
 }
+
+/* 4.58.0 · filtro por proveedor en Demandas / Ofertas a clientes */
+.dem-prov-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;min-width:0;}
+.dem-prov-lbl{font-size:11px;color:var(--text3);font-weight:600;flex:0 0 auto;}
+.dem-prov-sel{flex:1 1 220px;min-width:0;max-width:420px;width:auto;font-size:12px;padding:6px 10px;text-overflow:ellipsis;}
+.dem-prov-sel.on{border-color:var(--accent);background-color:var(--accent-light);color:var(--accent);font-weight:600;}
+@media(max-width:560px){
+  .dem-prov-row{flex-wrap:wrap;gap:4px;}
+  .dem-prov-lbl{flex:1 0 100%;}
+  .dem-prov-sel{flex:1 1 100%;max-width:none;width:100%;font-size:16px;}
+}
 </style>
 </head>
 <body>
@@ -1435,7 +1446,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
     </div>
     <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);font-size:11px;color:var(--text3);font-family:var(--mono);display:flex;justify-content:space-between;align-items:center;">
       <span>Peanut Matcher</span>
-      <span id="ver-pill" style="background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:1px 6px;">v4.57.0</span>
+      <span id="ver-pill" style="background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:1px 6px;">v4.58.0</span>
     </div>
   </div>
 </aside>
@@ -1527,7 +1538,7 @@ function initTheme(){
 initTheme(); // se aplica ya, antes de pintar, para que no haya destello
 
 // ── APP VERSION / UPDATE GATE ────────────────────────────────────────────────
-var APP_VERSION='4.57.0';
+var APP_VERSION='4.58.0';
 // Compares dotted versions: returns true if a < b
 function verLt(a,b){
   var pa=(''+a).split('.').map(Number),pb=(''+b).split('.').map(Number);
@@ -2214,7 +2225,7 @@ async function deleteDemanda(idx){
   }
 }
 var demQuery='',demSort='desc';
-var demFilterSem='',demFilterEmp='',demFilterCal='',demFilterInco='',demFilterCli='',demFilterTipo='',demFilterPais='';
+var demFilterSem='',demFilterEmp='',demFilterCal='',demFilterInco='',demFilterCli='',demFilterTipo='',demFilterPais='',demFilterProv='';
 var _demSearchTimer=null;
 function debouncedDemSearch(v){clearTimeout(_demSearchTimer);_demSearchTimer=setTimeout(function(){demQuery=v;renderDemandasList();},200);}
 function setDemSort(v){demSort=v;renderDemandasList();}
@@ -2226,10 +2237,20 @@ function setDemFilter(kind,v){
   else if(kind==='inco')demFilterInco=v;
   else if(kind==='tipo')demFilterTipo=v;
   else if(kind==='pais')demFilterPais=v;
-  renderDemandasList();
+  else if(kind==='prov')demFilterProv=v;
+  renderDemandas(); // redibuja también la barra de filtros: marca el activo y muestra "✕ Limpiar"
 }
-function clearDemFilters(){demFilterSem='';demFilterEmp='';demFilterCal='';demFilterInco='';demFilterCli='';demFilterTipo='';demFilterPais='';demQuery='';renderDemandas();}
-function demActiveFilterCount(){return (demFilterSem?1:0)+(demFilterEmp?1:0)+(demFilterCal?1:0)+(demFilterInco?1:0)+(demFilterCli?1:0)+(demFilterTipo?1:0)+(demFilterPais?1:0);}
+function clearDemFilters(){demFilterSem='';demFilterEmp='';demFilterCal='';demFilterInco='';demFilterCli='';demFilterTipo='';demFilterPais='';demFilterProv='';demQuery='';renderDemandas();}
+// Filtro por proveedor al que se le ofreció / pidió cotización. f = nombre del proveedor,
+// o '__none__' para los pedidos que todavía no se ofrecieron a nadie. Sin filtro (vacío) pasa todo.
+function demProvMatch(g,f){
+  if(!f)return true;
+  var cs=chipsEfectivos(g);
+  if(f==='__none__')return cs.length===0;
+  var k=normHdr(f);
+  return cs.some(function(c){return normHdr(c.name)===k;});
+}
+function demActiveFilterCount(){return (demFilterSem?1:0)+(demFilterEmp?1:0)+(demFilterCal?1:0)+(demFilterInco?1:0)+(demFilterCli?1:0)+(demFilterTipo?1:0)+(demFilterPais?1:0)+(demFilterProv?1:0);}
 // Split a stored shipment string into {months, extra}
 // months = Prompt + month/year segments; extra = any free-text portion
 function splitShipment(s){
@@ -2791,9 +2812,10 @@ function renderDemandas(){
 function buildDemFilters(){
   // Collect distinct values from the demands for the dropdowns (solo la clase activa)
   var ac=activeClase();
-  var emps={},cals={},incos={},tipos={},paises={};
+  var emps={},cals={},incos={},tipos={},paises={},provs={},provKeys={};
   fuRows.forEach(function(r){
     if(claseDe(r)!==ac)return;
+    chipsEfectivos([r]).forEach(function(c){var k=normHdr(c.name);if(!provKeys[k]){provKeys[k]=1;provs[c.name]=1;}});
     var e=(r[FU.CUSTOMER]||'').trim();if(e)emps[e]=1;
     var c=normSize((r[FU.SIZE]||'').trim());if(c)cals[c]=1;
     var i=(r[FU.INCOTERM]||'').trim();if(i)incos[i]=1;
@@ -2826,6 +2848,14 @@ function buildDemFilters(){
     '</div>'+
     '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">'+
       '<span style="font-size:11px;color:var(--text3);font-weight:600;">Cliente:</span>'+cliChips+
+    '</div>'+
+    '<div class="dem-prov-row">'+
+      '<label class="dem-prov-lbl" for="dem-prov">Proveedor:</label>'+
+      '<select class="mselect dem-prov-sel'+(demFilterProv?' on':'')+'" id="dem-prov" onchange="setDemFilter(\'prov\',this.value)" title="Pedidos a cuyo proveedor se le ofreció o pidió cotización">'+
+        '<option value="">Todos los proveedores</option>'+
+        '<option value="__none__"'+(demFilterProv==='__none__'?' selected':'')+'>Sin proveedor (todavía no se ofreció)</option>'+
+        opts(provs,demFilterProv)+
+      '</select>'+
     '</div>'+
     '<div class="dem-filter-row" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">'+
       '<select class="mselect" style="width:auto;min-width:130px;font-size:12px;padding:6px 10px;" onchange="setDemFilter(\'emp\',this.value)"><option value="">Todas las empresas</option>'+opts(emps,demFilterEmp)+'</select>'+
@@ -3866,6 +3896,9 @@ function renderDemandasList(){
   }
   if(demFilterInco){
     groups=groups.filter(function(g){return (g[0][FU.INCOTERM]||'').trim()===demFilterInco;});
+  }
+  if(demFilterProv){
+    groups=groups.filter(function(g){return demProvMatch(g,demFilterProv);});
   }
   if(demFilterCal){
     groups=groups.filter(function(g){return g.some(function(r){return normSize((r[FU.SIZE]||'').trim())===demFilterCal;});});
