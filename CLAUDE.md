@@ -1,9 +1,9 @@
-# CLAUDE.md — Peanut Matcher
+# CLAUDE.md — App Comercial - Latinut (antes Peanut Matcher)
 
 App interna de un trader de maní (Córdoba, AR). Cruza demandas de clientes con
 ofertas de proveedores, gestiona empresas, agenda y cotizaciones.
 
-**Versión actual: 4.58.0**
+**Versión actual: 4.59.0**
 
 ---
 
@@ -299,6 +299,12 @@ desde la app.
 
 ## Historial
 
+- **4.59.0** — La app pasa a llamarse **App Comercial - Latinut** (antes Peanut Matcher).
+  - Cambia el título de la pestaña del navegador, el nombre del menú lateral y su pie, y el texto del aviso
+    de actualización. No cambian la URL (`macacocibernetico.github.io/peanut-matcher/`), el nombre del repo
+    ni las claves de `localStorage` (`peanut_matcher_cfg`, etc.), para no perder configuraciones ni links.
+  - `PRODUCT.md` y `apps-script/mail-diario.gs` actualizados (el script del mail diario hay que volver a
+    pegarlo en Apps Script para que el remitente diga el nombre nuevo). Copia previa: `C:\pm-backup-v4.58.0`.
 - **4.58.0** — Demandas / Ofertas a clientes: filtro por **proveedor al que se le ofreció o pidió cotización**.
   - Fila nueva "Proveedor:" en los filtros (debajo de Interés y Cliente) con un desplegable: **Todos los
     proveedores**, **Sin proveedor (todavía no se ofreció)** y la lista de los proveedores que aparecen en
