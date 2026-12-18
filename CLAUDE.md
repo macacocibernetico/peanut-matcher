@@ -3,7 +3,7 @@
 App interna de un trader de maní (Córdoba, AR). Cruza demandas de clientes con
 ofertas de proveedores, gestiona empresas, agenda y cotizaciones.
 
-**Versión actual: 4.63.0**
+**Versión actual: 4.64.0**
 
 ---
 
@@ -298,6 +298,12 @@ desde la app.
 ---
 
 ## Historial
+
+### 4.64.0 — Pasada responsive completa
+- Probador (`tools/responsive-harness.html`) ampliado: ERP (las 6 pestañas con datos de ejemplo vía `ERP._demo`), Empresas con filtros abiertos, ferias en la Agenda y modales de feria (nueva/editar), proveedor, notas y semáforo por calibre.
+- Medido: 192 pantallas (12 anchos, 320→2560) + 128 modales (8 tamaños) + 64 en celular acostado: 0 desbordes, 0 texto <11px, 0 controles chicos en táctil.
+- Tablets táctiles (pointer:coarse, ej. iPad 1024px): menú lateral, selects/inputs, botones de la barra y chips de Empresas a 40–44px.
+- ERP: encabezados de la Tabla (ordenar) a 40×44px en celular/táctil (`erp/erp.css`). Flechita de "Filtros" en Empresas a 11px.
 
 - **4.63.0** — **Ferias y eventos en el calendario de la Agenda**: días con fondo de color + referencia al costado.
   - Hoja nueva **"Ferias"** en la planilla principal (Desde, Hasta, Nombre, Lugar, Notas), se crea sola al

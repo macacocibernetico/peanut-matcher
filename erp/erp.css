@@ -188,3 +188,5 @@
   .erp-dgrid{grid-template-columns:minmax(0,1fr);}
 }
 @media(prefers-reduced-motion:reduce){.erp-spinner{animation-duration:3s;}.erp-panel{transition:none;}}
+/* App 4.64.0: encabezados que ordenan la tabla, cómodos para el dedo */
+@media(max-width:768px),(pointer:coarse){.erp-th{min-height:40px;min-width:44px;}}
