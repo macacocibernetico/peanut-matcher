@@ -1016,6 +1016,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
   .dem-prov-lbl{flex:1 0 100%;}
   .dem-prov-sel{flex:1 1 100%;max-width:none;width:100%;font-size:16px;}
 }
+/* 4.60.0 · agenda a 320px: el título del mes se achica para que entren ‹ › y "Hoy" */
+.cal-nav .cal-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+@media(max-width:400px){.cal-nav{gap:4px;}.cal-nav .cal-title{font-size:14px;}}
 </style>
 </head>
 <body>
@@ -1436,6 +1439,10 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
       <div class="nav-item" id="nav-calc" onclick="showView('calc')"><span>🧮</span> Calculadora</div>
       <div class="nav-item" id="nav-config" onclick="showView('config')"><span>⚙</span> Configuracion</div>
     </div>
+    <div class="nav-sec">
+      <div class="nav-lbl">Mercado</div>
+      <div class="nav-item" id="nav-erp" onclick="showView('erp')"><span>📊</span> ERP Latinut</div>
+    </div>
   </nav>
   <div class="sb-foot">
     <button id="auth-btn" class="auth-btn" onclick="handleAuth()">Conectar con Google</button>
@@ -1446,7 +1453,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
     </div>
     <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);font-size:11px;color:var(--text3);font-family:var(--mono);display:flex;justify-content:space-between;align-items:center;">
       <span>App Comercial</span>
-      <span id="ver-pill" style="background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:1px 6px;">v4.59.0</span>
+      <span id="ver-pill" style="background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:1px 6px;">v4.60.0</span>
     </div>
   </div>
 </aside>
@@ -1515,6 +1522,7 @@ function applyTheme(t){
   if(b){b.textContent=(t==='dark')?'☀️':'🌙';b.title=(t==='dark')?'Cambiar a claro':'Cambiar a oscuro';}
   var m=document.querySelector('meta[name="theme-color"]');
   if(m)m.setAttribute('content',(t==='dark')?'#15110e':'#faf6f0');
+  if(window.ERP&&window.view==='erp')window.ERP.themeChanged();
 }
 // Un input type=number cambia de valor al girar la rueda del mouse si está
 // enfocado: por eso un 38 recién tipeado pasaba a 39 al hacer scroll.
@@ -1538,7 +1546,7 @@ function initTheme(){
 initTheme(); // se aplica ya, antes de pintar, para que no haya destello
 
 // ── APP VERSION / UPDATE GATE ────────────────────────────────────────────────
-var APP_VERSION='4.59.0';
+var APP_VERSION='4.60.0';
 // Compares dotted versions: returns true if a < b
 function verLt(a,b){
   var pa=(''+a).split('.').map(Number),pb=(''+b).split('.').map(Number);
@@ -4156,13 +4164,14 @@ function sheetIdFrom(v){
   return v;
 }
 var CFG_KEY='peanut_matcher_cfg';
-var cfg=Object.assign({clientId:'',sheetId:'10KFlKkOIKz-l6_wXHiHM_9WL-u97AtDM3MtXmHNI5OQ',sheetName:'Sheet1',calcSheetId:''},JSON.parse(localStorage.getItem(CFG_KEY)||'{}'));
+var cfg=Object.assign({clientId:'',sheetId:'10KFlKkOIKz-l6_wXHiHM_9WL-u97AtDM3MtXmHNI5OQ',sheetName:'Sheet1',calcSheetId:'',erpSheetId:'',erpTab:'Datos'},JSON.parse(localStorage.getItem(CFG_KEY)||'{}'));
 cfg.sheetId=sheetIdFrom(cfg.sheetId);
 cfg.calcSheetId=sheetIdFrom(cfg.calcSheetId);
+cfg.erpSheetId=sheetIdFrom(cfg.erpSheetId);
 // ── Link de configuración para el equipo ──
 // Va en el hash (#cfg=...): el navegador NO lo manda a ningún servidor. Al abrirlo
 // se aplica la config, se guarda y se borra el hash de la barra de direcciones.
-var CFG_SHARE_KEYS=['clientId','sheetId','sheetName','calcSheetId','oppPct','oppUsd'];
+var CFG_SHARE_KEYS=['clientId','sheetId','sheetName','calcSheetId','erpSheetId','erpTab','oppPct','oppUsd'];
 function cfgShareLink(){
   var o={};CFG_SHARE_KEYS.forEach(function(k){if(cfg[k]!==undefined&&cfg[k]!=='')o[k]=cfg[k];});
   var b64=btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -4176,7 +4185,7 @@ var cfgDesdeLink=false;
     var s=m[1].replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';
     var o=JSON.parse(decodeURIComponent(escape(atob(s))));
     CFG_SHARE_KEYS.forEach(function(k){if(o[k]!==undefined)cfg[k]=o[k];});
-    cfg.sheetId=sheetIdFrom(cfg.sheetId);cfg.calcSheetId=sheetIdFrom(cfg.calcSheetId);
+    cfg.sheetId=sheetIdFrom(cfg.sheetId);cfg.calcSheetId=sheetIdFrom(cfg.calcSheetId);cfg.erpSheetId=sheetIdFrom(cfg.erpSheetId);
     localStorage.setItem(CFG_KEY,JSON.stringify(cfg));
     cfgDesdeLink=true;
   }catch(e){console.warn('Link de config inválido:',e);}
@@ -4884,6 +4893,7 @@ async function loadSheetData(){
     else if(view==='oport')renderOportunidades();
     else if(view==='agenda')renderAgenda();
     else if(view==='calc')renderCalc();
+    else if(view==='erp')renderErp();
     updateOppBadge();
   }catch(e){setStatus('err','Error');prog(false);toast('Error al conectar');console.error(e);}
 }
@@ -5509,7 +5519,7 @@ function showView(v){
   var el=document.getElementById('nav-'+v);if(el)el.classList.add('active');
   document.querySelectorAll('.tabbar-item').forEach(function(t){t.classList.remove('active');});
   var tb=document.getElementById('tab-'+v)||document.getElementById('tab-mas');if(tb)tb.classList.add('active');
-  var titles={matcher:'Buscar Matches',empresas:'Empresas',ofertas:'Disponibilidades',demandas:'Demandas',ofcli:'Ofertas a clientes',oport:'Oportunidades',agenda:'Agenda',calc:'Calculadora',config:'Configuracion'};
+  var titles={matcher:'Buscar Matches',empresas:'Empresas',ofertas:'Disponibilidades',demandas:'Demandas',ofcli:'Ofertas a clientes',oport:'Oportunidades',agenda:'Agenda',calc:'Calculadora',erp:'ERP Latinut',config:'Configuracion'};
   document.getElementById('view-title').textContent=titles[v]||v;
   if(v==='matcher')renderMatcher();
   else if(v==='empresas')renderEmpresas();
@@ -5518,6 +5528,7 @@ function showView(v){
   else if(v==='oport')renderOportunidades();
   else if(v==='agenda')renderAgenda();
   else if(v==='calc')renderCalc();
+  else if(v==='erp')renderErp();
   else renderConfig();
   updateOppBadge();
   if(window.innerWidth<=768)closeSidebar();
@@ -6637,6 +6648,60 @@ function renderCalc(){
 }
 
 // ── CONFIG ────────────────────────────────────────────────────────────────────
+// ── ERP LATINUT (sección) ───────────────────────────────────────────────────
+// El ERP vive en erp/ (erp-core.js, datamar.js, erp.js, erp.css) y se carga recién al entrar a la
+// sección, junto con Chart.js. SheetJS (Excel) solo cuando se importa o se abre un archivo local.
+// Usa el login de Google de la app y su planilla se guarda en cfg.erpSheetId / cfg.erpTab.
+var ERP_LIBS={chart:'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js',xlsx:'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js'};
+var _erpLoads={};
+function erpLoadScript(src){
+  if(_erpLoads[src])return _erpLoads[src];
+  _erpLoads[src]=new Promise(function(res,rej){
+    var sc=document.createElement('script');sc.src=src;sc.async=false;
+    sc.onload=function(){res();};
+    sc.onerror=function(){delete _erpLoads[src];rej(new Error('No se pudo cargar '+src.split('?')[0].split('/').pop()));};
+    document.head.appendChild(sc);
+  });
+  return _erpLoads[src];
+}
+function erpLoadCss(href){
+  if(document.querySelector('link[data-erp]'))return;
+  var l=document.createElement('link');l.rel='stylesheet';l.href=href;l.setAttribute('data-erp','1');document.head.appendChild(l);
+}
+window.ERP_HOST={
+  cfg:function(){return {sheetId:cfg.erpSheetId||'',tab:cfg.erpTab||'Datos'};},
+  saveCfg:function(o){cfg.erpSheetId=sheetIdFrom(o.sheetId||'');cfg.erpTab=(o.tab||'Datos');localStorage.setItem(CFG_KEY,JSON.stringify(cfg));},
+  hasToken:function(){return !!tok;},
+  token:async function(){if(!tok)return null;if(!(await guardToken()))return null;return tok;},
+  connect:function(){if(!tok)handleAuth();},
+  toast:function(m){toast(m);},
+  lib:function(n){return erpLoadScript(ERP_LIBS[n]);}
+};
+var _erpReady=null;
+function erpEnsure(){
+  if(_erpReady)return _erpReady;
+  var q='?v='+APP_VERSION;
+  erpLoadCss('erp/erp.css'+q);
+  _erpReady=erpLoadScript('erp/erp-core.js'+q)
+    .then(function(){return erpLoadScript('erp/datamar.js'+q);})
+    .then(function(){return erpLoadScript('erp/erp.js'+q);})
+    .then(function(){return erpLoadScript(ERP_LIBS.chart);})
+    .catch(function(e){_erpReady=null;throw e;});
+  return _erpReady;
+}
+function renderErp(){
+  var c=document.getElementById('content');
+  c.innerHTML='<div id="erp-host">'+(window.ERP?'':'<div class="empty"><div class="empty-icon">📊</div><div class="empty-title">Cargando el ERP…</div></div>')+'</div>';
+  erpEnsure().then(function(){
+    var h=document.getElementById('erp-host');
+    if(view!=='erp'||!h)return;
+    window.ERP.mount(h);
+  }).catch(function(e){
+    var h=document.getElementById('erp-host');
+    if(view!=='erp'||!h)return;
+    h.innerHTML='<div class="empty"><div class="empty-icon">⚠️</div><div class="empty-title">No se pudo cargar el ERP</div><div class="empty-sub">'+esc(e.message)+'. Revisá la conexión y volvé a entrar.</div></div>';
+  });
+}
 function renderConfig(){
   var c=!!tok;
   document.getElementById('content').innerHTML=
@@ -6648,8 +6713,12 @@ function renderConfig(){
     '<div class="cfg-field"><div class="cfg-label">Pestana de Database</div><input class="cfg-input" id="cfg-sheetName" value="'+cfg.sheetName+'" placeholder="Sheet1"></div>'+
     '<div class="cfg-field"><div class="cfg-label">ID del Sheet de precios (calculadora) <span style="opacity:.7">— link o ID; vacío si está en el mismo</span></div><input class="cfg-input" id="cfg-calcSheetId" value="'+(cfg.calcSheetId||'')+'" placeholder="1AbC... (el del forwarder)"></div>'+
     '<div class="cfg-save"><button class="btn primary" onclick="saveConfig()">Guardar y conectar</button></div></div>'+
+    '<div class="cfg-sec"><div class="cfg-title">📊 ERP Latinut</div><div class="cfg-desc">Planilla con los datos de exportaciones del ERP (la que tiene la pestaña “Datos”). Se lee con la misma cuenta de Google.</div>'+
+    '<div class="cfg-field"><div class="cfg-label">Planilla del ERP <span style="opacity:.7">— link o ID</span></div><input class="cfg-input" id="cfg-erpSheetId" value="'+attrEsc(cfg.erpSheetId||'')+'" placeholder="pegá el link de la planilla del ERP"></div>'+
+    '<div class="cfg-field"><div class="cfg-label">Pestaña con los datos</div><input class="cfg-input" id="cfg-erpTab" value="'+attrEsc(cfg.erpTab||'Datos')+'" placeholder="Datos"></div>'+
+    '<div class="cfg-save"><button class="btn primary" onclick="saveConfig()">Guardar</button></div></div>'+
     '<div class="cfg-sec"><div class="cfg-title">🔗 Link para el equipo</div>'+
-    '<div class="cfg-desc">Mandale este link a los chicos: al abrirlo, la app queda configurada sola (Client ID, Sheet, pestaña de Database, Sheet de precios y márgenes de Oportunidades). Después solo tienen que tocar <b>Conectar con Google</b> con su cuenta. Guardá los cambios de arriba antes de copiarlo.</div>'+
+    '<div class="cfg-desc">Mandale este link a los chicos: al abrirlo, la app queda configurada sola (Client ID, Sheet, pestaña de Database, Sheet de precios, planilla del ERP y márgenes de Oportunidades). Después solo tienen que tocar <b>Conectar con Google</b> con su cuenta. Guardá los cambios de arriba antes de copiarlo.</div>'+
     '<div class="cfg-field"><input class="cfg-input" id="cfg-share-link" readonly value="'+attrEsc(cfgShareLink())+'"></div>'+
     '<div class="cfg-save"><button class="btn primary" onclick="copyCfgLink()">📋 Copiar link</button></div></div>'+
     '<div class="cfg-sec" style="border:2px solid '+(c?'rgba(52,199,89,.3)':'rgba(0,113,227,.2)')+';">'+
@@ -6667,6 +6736,9 @@ function saveConfig(){
   cfg.sheetName=document.getElementById('cfg-sheetName').value.trim()||cfg.sheetName;
   var _cs=document.getElementById('cfg-calcSheetId');
   if(_cs){cfg.calcSheetId=sheetIdFrom(_cs.value);calcGids={};}
+  var _es=document.getElementById('cfg-erpSheetId'),_et=document.getElementById('cfg-erpTab');
+  if(_es){var _eid=sheetIdFrom(_es.value),_etab=(_et&&_et.value.trim())||'Datos';
+    if(_eid!==(cfg.erpSheetId||'')||_etab!==(cfg.erpTab||'Datos')){cfg.erpSheetId=_eid;cfg.erpTab=_etab;if(window.ERP)window.ERP.resetConfig();}}
   localStorage.setItem(CFG_KEY,JSON.stringify(cfg));
   initGoogleAuth();toast('Configuracion guardada');
   setTimeout(function(){showView('matcher');},800);

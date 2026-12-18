@@ -3,7 +3,7 @@
 App interna de un trader de maní (Córdoba, AR). Cruza demandas de clientes con
 ofertas de proveedores, gestiona empresas, agenda y cotizaciones.
 
-**Versión actual: 4.59.0**
+**Versión actual: 4.60.0**
 
 ---
 
@@ -299,6 +299,34 @@ desde la app.
 
 ## Historial
 
+- **4.60.0** — **ERP Latinut integrado** como sección del menú lateral ("Mercado → 📊 ERP Latinut").
+  - **De dónde viene**: el repo `macacocibernetico/latinut-erp` (index.html + app.js + datamar.js + app.css).
+    Se integró, no se embebió: mismas funciones (Dashboard, Tabla, Ranking, Destinos, Calibres, Importar con
+    Datamar, exportar a Excel, abrir un archivo local), reescrito como módulo.
+  - **Archivos nuevos en `erp/`** (la app ya no es un solo archivo; hay que subirlos junto con index.html):
+    `erp-core.js` (datos puros: columnas, `normPeriod`, `num`, `autoMap`, `toRecord`, `encode`, `parseValues`;
+    UMD, testeable en Node), `datamar.js` (sin cambios), `erp.js` (interfaz, en un IIFE: solo expone
+    `window.ERP`; ids con prefijo `erp-`, clases bajo `.erp`, eventos delegados en su contenedor
+    `#erp-host`), `erp.css` (todo con las variables de color de la app: claro/oscuro).
+  - **Carga bajo demanda** (`erpEnsure`, `renderErp` en index.html): al entrar a la sección se cargan
+    `erp/*.js?v=APP_VERSION`, `erp.css` y Chart.js 4.4.1 (cdnjs). SheetJS 0.20.3 solo al importar o abrir un
+    archivo (`ERP_HOST.lib('xlsx')`). Las otras secciones no cargan nada extra.
+  - **Un solo login**: el ERP usa el token de la app (`window.ERP_HOST.token()` → `guardToken`); se eliminó su
+    login propio (client ID y restricción de dominio del ERP viejo). Su planilla se guarda en
+    `cfg.erpSheetId`/`cfg.erpTab` (Configuración → "📊 ERP Latinut", o la pantalla de la propia sección) y viaja
+    en el link para el equipo (`CFG_SHARE_KEYS`). Si cambia la planilla, `ERP.resetConfig()`.
+  - **Mejoras de paso**: filtros en memoria (se conservan al ir y volver de la sección) y aplicados al tocar,
+    sin botón "Consultar"; todo texto de la planilla se escapa antes de ir al HTML (el ERP viejo no lo hacía);
+    gráficos con paleta según tema (`pal()`) y se redibujan al cambiar de tema (`applyTheme` →
+    `ERP.themeChanged()`); panel de detalle accesible (rol diálogo, Esc, foco); tabla ordenable con teclado.
+  - **Responsive**: filtros a la izquierda desde 1101px, desplegables ("🔎 Filtros") debajo; grillas de
+    gráficos a una columna ≤900px; KPIs 2×N ≤560px; panel de detalle a pantalla completa en el celular.
+    Probador: 57 mediciones del ERP (10 tamaños × 6 pestañas + filtros abiertos) sin desbordes; comercial
+    114 mediciones sin desbordes. Arreglado de paso: a 320px el botón "Hoy" de la Agenda se salía (título
+    del mes con "…").
+  - **Probador** (`tools/responsive-harness.html`): para el ERP usar `await win.erpEnsure(); win.ERP._demo(recs)`.
+  - Test nuevo: `tools/tests/erp-core.js` (40: períodos, números, columnas, registros, Datamar).
+    Copia previa: `C:\pm-backup-v4.59.0`. Código original del ERP: `C:\pm-erp-src\erp`.
 - **4.59.0** — La app pasa a llamarse **App Comercial - Latinut** (antes Peanut Matcher).
   - Cambia el título de la pestaña del navegador, el nombre del menú lateral y su pie, y el texto del aviso
     de actualización. No cambian la URL (`macacocibernetico.github.io/peanut-matcher/`), el nombre del repo
