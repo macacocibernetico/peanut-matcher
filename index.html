@@ -1019,6 +1019,54 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
 /* 4.60.0 · agenda a 320px: el título del mes se achica para que entren ‹ › y "Hoy" */
 .cal-nav .cal-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 @media(max-width:400px){.cal-nav{gap:4px;}.cal-nav .cal-title{font-size:14px;}}
+
+/* 4.61.0 · listas compactas (Disponibilidades y Demandas): letra más grande, más aire y más contraste */
+.ofcgroup{border-radius:10px;margin-bottom:12px;background:var(--bg2);}
+.ofcghead{flex-wrap:wrap;gap:6px 10px;padding:8px 12px;}
+.ofcgname{font-size:14px;color:var(--text);}
+.ofcgcount{font-size:11px;color:var(--text2);background:var(--bg2);}
+.ofcgroup .crow{padding:8px 12px;gap:6px 14px;font-size:13px;}
+.ofcgroup .crow .cdot{width:10px;height:10px;}
+.ofcgroup .crow .cname{font-size:14px;color:var(--text);flex:0 1 auto;min-width:96px;}
+.ofcgroup .crow .ccal{font-size:13px;color:var(--text);}
+.ofcgroup .crow .ctn{font-size:13px;color:var(--text);font-weight:600;}
+.ofcgroup .crow .cdest{font-size:12.5px;color:var(--text2);text-align:right;}
+.ofcgroup .crow .cprice{font-size:12px;color:var(--text2);}
+.ofcgroup .crow .cprice b{font-size:14px;}
+.ofcgroup .crow .cprice.np{color:var(--text2);}
+.ofcgroup .crow .edit-btn{width:30px;height:30px;font-size:14px;color:var(--text2);}
+.ofcgroup .crow:hover{background:var(--bg3);}
+.ofitem-grado{font-size:11.5px;padding:1px 7px;}
+/* columnas alineadas entre renglones: calibre · tipo · tn · precio */
+.ofcgroup .crow .cname{flex:0 0 110px;min-width:110px;}
+.ofcgroup .crow .ccal{flex:0 0 96px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.ofcgroup .crow .ctn{flex:0 0 78px;}
+.ofcgroup .crow .cprice{flex:0 0 auto;min-width:96px;margin-left:0;}
+/* Demandas: franja del pedido */
+.dcghead .ofcgname{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.dcg-sem{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:var(--text);border:1.5px solid;border-radius:20px;padding:2px 9px;background:var(--bg2);cursor:pointer;white-space:nowrap;}
+.dcg-sem.sem-none{color:var(--text2);border-color:var(--border2);border-style:dashed;}
+.dcg-meta{font-size:12.5px;color:var(--text2);white-space:nowrap;}
+.dcg-sup{max-width:none;}
+.dcg-sup .sup-pill{font-size:11px;max-width:130px;}
+.dcg-acts{display:flex;gap:4px;margin-left:auto;align-items:center;}
+.dcg-acts .edit-btn{width:30px;height:30px;font-size:14px;border:none;background:transparent;color:var(--text2);}
+.dcg-acts .edit-btn:hover{background:var(--bg2);}
+.dcg-n{font-size:11px;margin-left:1px;}
+.dcg .crow .cdest{flex:1 1 auto;}
+@media(max-width:768px){
+  .ofcghead{padding:10px 12px;}
+  .ofcgname{font-size:15px;}
+  .dcghead .ofcgname{flex:1 1 100%;white-space:normal;}
+  .dcg-meta{flex:1 1 100%;white-space:normal;}
+  .dcg-acts{flex:1 1 100%;justify-content:flex-end;}
+  .dcg-acts .edit-btn{width:40px;height:40px;font-size:16px;}
+  .ofcgroup .crow{padding:10px 12px;gap:4px 14px;}
+  .ofcgroup .crow .cname{flex:0 0 auto;min-width:0;font-size:15px;}
+  .ofcgroup .crow .ccal,.ofcgroup .crow .ctn,.ofcgroup .crow .cprice{flex:0 0 auto;min-width:0;}
+  .ofcgroup .crow .cdest{flex:1 1 0;min-width:0;}
+  .ofcgroup .crow .edit-btn{width:40px;height:40px;margin-left:0;}
+}
 </style>
 </head>
 <body>
@@ -1453,7 +1501,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
     </div>
     <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);font-size:11px;color:var(--text3);font-family:var(--mono);display:flex;justify-content:space-between;align-items:center;">
       <span>App Comercial</span>
-      <span id="ver-pill" style="background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:1px 6px;">v4.60.0</span>
+      <span id="ver-pill" style="background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:1px 6px;">v4.61.0</span>
     </div>
   </div>
 </aside>
@@ -1546,7 +1594,7 @@ function initTheme(){
 initTheme(); // se aplica ya, antes de pintar, para que no haya destello
 
 // ── APP VERSION / UPDATE GATE ────────────────────────────────────────────────
-var APP_VERSION='4.60.0';
+var APP_VERSION='4.61.0';
 // Compares dotted versions: returns true if a < b
 function verLt(a,b){
   var pa=(''+a).split('.').map(Number),pb=(''+b).split('.').map(Number);
@@ -3045,37 +3093,47 @@ async function moverClase(idx){
     toast('✓ Movido a '+destLbl);
   } else toast('No se pudo mover');
 }
-function demCompactRow(g){
-  var r=g[0];
-  var sem=semDe(g);
-  var realIdx=fuRows.indexOf(r);
-  var cal=g.map(function(x){var s=normSize(((x[FU.SIZE]||'')+'').trim());if(!s)return '';var t=((x[FU.TYPE]||'')+'').trim();return s+(t?' '+esc(t):'');}).filter(Boolean).join(' · ')||'—';
+// Demandas / Ofertas a clientes en vista compacta: un bloque por pedido, igual que Disponibilidades
+// (franja con el cliente y los datos del pedido; debajo un renglón por calibre con su propio estado).
+function demCompactGroup(g){
+  var r=g[0],realIdx=fuRows.indexOf(r);
+  var ss=semsDe(g);
+  var estados=ss.length?ss.map(function(sv){
+      return '<span class="dcg-sem sem-click" data-idx="'+realIdx+'" onclick="openSem(this.dataset.idx)" title="Cambiar el estado de todo el pedido" style="border-color:'+sv.color+';"><span class="sem-dot" style="background:'+sv.color+';"></span>'+sv.label+'</span>';
+    }).join(''):'<span class="dcg-sem sem-click sem-none" data-idx="'+realIdx+'" onclick="openSem(this.dataset.idx)" title="Poner estado"><span class="sem-dot" style="background:var(--border2);"></span>Sin estado</span>';
+  var meta=[esc(r[FU.COUNTRY]),esc(incoWithPort(r[FU.INCOTERM],r[FU.PORT])),esc(r[FU.DATE])].filter(Boolean).join(' · ');
+  var provs=chipsEfectivos(g).map(function(c){return c.name;}).join('; ');
+  var nChips=parseChips(chipsDe(g)).length;
   var tn=sumTn(g,FU.TNS);
-  return '<div class="crow">'+
-    (function(){var ss=semsDe(g);if(!ss.length)ss=[{color:'var(--border2)',label:''}];
-      return ss.map(function(sv){return '<span class="cdot sem-click" data-idx="'+realIdx+'" onclick="openSem(this.dataset.idx)" title="'+attrEsc(sv.label?('Cambiar estado ('+sv.label+')'):'Poner estado')+'" style="background:'+sv.color+';"></span>';}).join('');})()+
-    '<span class="cname">'+esc(r[FU.CUSTOMER])+'</span>'+
-    (isBirdfood(g)?'<span class="cbf">Birdfood</span>':'')+
-    '<span class="ccal">'+cal+'</span>'+
-    '<span class="ctn num">'+(tn>0?(Math.round(tn*100)/100)+' tn':'—')+'</span>'+
-    '<span class="cdest">'+(esc(r[FU.COUNTRY])||'—')+'</span>'+
-    '<span class="cinco">'+(esc(incoWithPort(r[FU.INCOTERM],r[FU.PORT]))||'—')+'</span>'+
-    (function(){var sv=chipsEfectivos(g).map(function(c){return c.name;}).join('; ');
-      return sv?'<span class="csup" title="'+attrEsc('Proveedor: '+supSplit(sv).join(', '))+'">'+supPillsHtml(sv,2)+'</span>':'';})()+
-    '<span class="cdate">'+esc(r[FU.DATE])+'</span>'+
-    (function(){
-      var ps=g.map(function(x){return priceNum(x[FU.PRICE]);}).filter(function(n){return n!==null;});
-      if(!ps.length)return '<span class="cprice np">s/precio</span>';
-      var mn=Math.min.apply(null,ps),mx=Math.max.apply(null,ps);
-      var lbl=(mn===mx)?fmtPrice(mn):(fmtPrice(mn)+'-'+fmtPrice(mx));
-      var w='';for(var wi=0;wi<g.length&&!w;wi++)w=precioWarn(g[wi][FU.PRICE]);
-      return '<span class="cprice">USD <b>'+lbl+'</b>'+w+'</span>';
-    })()+
-    (function(){var chips=parseChips(chipsDe(g));return chips.length?'<span class="edit-btn" data-idx="'+realIdx+'" onclick="openChips(this.dataset.idx)" title="Proveedores ofrecidos ('+chips.length+')">👥'+chips.length+'</span>':'';})()+
-    '<span class="edit-btn" data-idx="'+realIdx+'" onclick="generarPedido(parseInt(this.dataset.idx))" title="Generar pedido (texto)">📄</span>'+
-    '<span class="edit-btn" data-idx="'+realIdx+'" onclick="moverClase(parseInt(this.dataset.idx))" title="'+(claseDe(r)==='oferta'?'Mover a Demandas':'Mover a Ofertas a clientes')+'">⇄</span>'+
-    '<span class="edit-btn" data-idx="'+realIdx+'" onclick="openFUModal(\'\',parseInt(this.dataset.idx))" title="Editar">✏️</span>'+
-    '<span class="edit-btn del" data-idx="'+realIdx+'" onclick="deleteDemanda(parseInt(this.dataset.idx))" title="Eliminar pedido">🗑</span>'+
+  return '<div class="ofcgroup dcg">'+
+    '<div class="ofcghead dcghead">'+
+      '<span class="ofcgname">'+esc(r[FU.CUSTOMER])+'</span>'+
+      (isBirdfood(g)?'<span class="cbf">Birdfood</span>':'')+
+      estados+
+      (meta?'<span class="dcg-meta">'+meta+'</span>':'')+
+      (provs?'<span class="csup dcg-sup" title="'+attrEsc('Proveedores: '+supSplit(provs).join(', '))+'">'+supPillsHtml(provs,2)+'</span>':'')+
+      '<span class="ofcgcount">'+g.length+' cal.'+(tn>0?' · '+(Math.round(tn*100)/100)+' tn':'')+'</span>'+
+      '<span class="dcg-acts">'+
+        '<span class="edit-btn" data-idx="'+realIdx+'" onclick="openChips(this.dataset.idx)" title="Proveedores ofrecidos'+(nChips?' ('+nChips+')':'')+'">👥'+(nChips?'<b class="dcg-n">'+nChips+'</b>':'')+'</span>'+
+        '<span class="edit-btn" data-idx="'+realIdx+'" onclick="generarPedido(parseInt(this.dataset.idx))" title="Generar pedido (texto)">📄</span>'+
+        '<span class="edit-btn" data-idx="'+realIdx+'" onclick="moverClase(parseInt(this.dataset.idx))" title="'+(claseDe(r)==='oferta'?'Mover a Demandas':'Mover a Ofertas a clientes')+'">⇄</span>'+
+        '<span class="edit-btn" data-idx="'+realIdx+'" onclick="openFUModal(\'\',parseInt(this.dataset.idx))" title="Editar pedido">✏️</span>'+
+        '<span class="edit-btn del" data-idx="'+realIdx+'" onclick="deleteDemanda(parseInt(this.dataset.idx))" title="Eliminar pedido">🗑</span>'+
+      '</span>'+
+    '</div>'+
+    g.map(function(x){
+      var xs=semaforoOf(x[FU.ESTADO]),xi=fuRows.indexOf(x);
+      var cal=normSize(((x[FU.SIZE]||'')+'').trim())||'—',ty=((x[FU.TYPE]||'')+'').trim(),gr=((x[FU.GRADO]||'')+'').trim();
+      var p=fmtPrice(x[FU.PRICE]);
+      return '<div class="crow">'+
+        '<span class="cdot sem-click" data-idx="'+xi+'" onclick="openSem(this.dataset.idx,true)" title="'+attrEsc(xs?('Estado de este calibre: '+xs.label+' (tocá para cambiarlo)'):'Poner estado a este calibre')+'" style="background:'+(xs?xs.color:'var(--border2)')+';"></span>'+
+        '<span class="cname">'+esc(cal)+(gr?' <span class="ofitem-grado">'+esc(gr)+'</span>':'')+'</span>'+
+        '<span class="ccal dcg-type">'+(esc(ty)||'—')+'</span>'+
+        '<span class="ctn num">'+(esc(x[FU.TNS])?esc(x[FU.TNS])+' tn':'—')+'</span>'+
+        (p?'<span class="cprice">USD <b>'+p+'</b>'+precioWarn(x[FU.PRICE])+'</span>':'<span class="cprice np">a cotizar</span>')+
+        '<span class="cdest">'+(xs?esc(xs.label):'')+'</span>'+
+      '</div>';
+    }).join('')+
   '</div>';
 }
 // ── Oferta: ficha por proveedor (agrupa todas sus disponibilidades) ──
@@ -3935,7 +3993,7 @@ function renderDemandasList(){
   var nDud=groups.filter(function(g){return g.some(function(x){return priceAmbiguo(x[FU.PRICE]);});}).length;
   if(nDud)counter+='<div class="info-banner p-warn-banner">⚠ <strong>'+nDud+' pedido'+(nDud!==1?'s tienen':' tiene')+' más de un precio en la misma celda</strong> (marcados con ⚠). La app usa solo el primer número y eso puede dar cruces equivocados en Oportunidades. Corregilo en la planilla: un precio por calibre, en su propia fila.</div>';
   if(demView==='compacta'){
-    area.innerHTML=counter+'<div class="clist clist-boxed">'+groups.map(demCompactRow).join('')+'</div>';
+    area.innerHTML=counter+'<div class="clist">'+groups.map(demCompactGroup).join('')+'</div>';
     return;
   }
   area.innerHTML=counter+'<div class="match-list">'+groups.map(demFichaCard).join('')+'</div>';

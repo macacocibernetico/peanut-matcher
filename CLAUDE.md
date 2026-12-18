@@ -3,7 +3,7 @@
 App interna de un trader de maní (Córdoba, AR). Cruza demandas de clientes con
 ofertas de proveedores, gestiona empresas, agenda y cotizaciones.
 
-**Versión actual: 4.60.0**
+**Versión actual: 4.61.0**
 
 ---
 
@@ -299,6 +299,19 @@ desde la app.
 
 ## Historial
 
+- **4.61.0** — **Demandas compactas con el formato de Disponibilidades** + letra y contraste más altos en las dos.
+  - `demCompactRow` (un renglón por pedido) → `demCompactGroup`: bloque `.ofcgroup.dcg` por pedido. Franja
+    (`.dcghead`): cliente, Birdfood, estado(s) del pedido (`.dcg-sem`, píldora con punto; tocar = `openSem`
+    del pedido), país · incoterm/puerto · fecha (`.dcg-meta`), proveedores (`supPillsHtml`), "N cal. · X tn" y
+    acciones (👥 chips, 📄 pedido, ⇄ mover, ✏️, 🗑). Debajo un renglón por calibre: punto de estado del
+    calibre (`openSem(idx,true)`), calibre + grado, tipo, tn, precio (o "a cotizar") y su estado en texto.
+    Se dejó de usar `.clist-boxed` para Demandas/Ofertas a clientes.
+  - Listas compactas (`.ofcgroup`, también Disponibilidades): letra 14px en nombres/calibres, 13px en datos,
+    textos secundarios `--text2` en vez de `--text3`, renglones más altos (8px), columnas alineadas
+    (calibre 110 · tipo 96 · tn 78 · precio), botones 30px (40px en celular). Contraste mínimo medido:
+    claro 4.99 / oscuro 5.36 (antes había textos en `--text3` y 9.5–10.5px); letra mínima 11px.
+  - Estados del pedido en la franja: texto en `--text` con borde/punto del color (el texto de color daba 3.6:1).
+  - Probador: 36 mediciones (320/375/768/1280) sin desbordes. Copia previa: `C:\pm-backup-v4.60.0`.
 - **4.60.0** — **ERP Latinut integrado** como sección del menú lateral ("Mercado → 📊 ERP Latinut").
   - **De dónde viene**: el repo `macacocibernetico/latinut-erp` (index.html + app.js + datamar.js + app.css).
     Se integró, no se embebió: mismas funciones (Dashboard, Tabla, Ranking, Destinos, Calibres, Importar con
