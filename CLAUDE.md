@@ -3,7 +3,7 @@
 App interna de un trader de maní (Córdoba, AR). Cruza demandas de clientes con
 ofertas de proveedores, gestiona empresas, agenda y cotizaciones.
 
-**Versión actual: 4.61.0**
+**Versión actual: 4.62.0**
 
 ---
 
@@ -299,6 +299,18 @@ desde la app.
 
 ## Historial
 
+- **4.62.0** — **Filtros en Empresas (Clientes)**, además del buscador y "Comercial".
+  - Panel `buildEmpFilters()` debajo de "Comercial": desplegables **País**, **Región**, **Calibre que compra**
+    y **Tipo** (cada opción dice cuántas empresas quedarían con los otros filtros puestos), y chips **Estado**
+    (Activo / Inactivo / Sin estado), **Follow up** (Con pedidos / Sin pedidos, vía `findFU`) y **🐦 Birdfood**.
+    Tocar un chip ya marcado lo desmarca. "✕ Limpiar filtros (n)" borra también el de Comercial.
+  - Estado en memoria `empF` (se conserva al ir y volver). `empPasa(row,except)` aplica todo; `empCals(row)`
+    parte la columna Size por ";" y normaliza con `normSize` ("Any"/"Todos" → "Cualquier calibre").
+    País/Región se comparan sin mayúsculas ni espacios de más (`empKey`).
+  - Con filtros puestos no se muestran las empresas "Solo en Follow Up" (no tienen esos datos).
+  - Celular (≤768px): el panel se pliega detrás de "🔎 Filtros (n)" (`empFOpen`); desplegables a 2 columnas
+    (1 a ≤340px) con letra 16px (sin zoom en iPhone) y chips de 40px.
+  - Probador: 54 mediciones (6 tamaños) sin desbordes. Copia previa: `C:\pm-backup-v4.61.0`.
 - **4.61.0** — **Demandas compactas con el formato de Disponibilidades** + letra y contraste más altos en las dos.
   - `demCompactRow` (un renglón por pedido) → `demCompactGroup`: bloque `.ofcgroup.dcg` por pedido. Franja
     (`.dcghead`): cliente, Birdfood, estado(s) del pedido (`.dcg-sem`, píldora con punto; tocar = `openSem`

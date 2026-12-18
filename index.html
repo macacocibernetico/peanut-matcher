@@ -1067,6 +1067,33 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
   .ofcgroup .crow .cdest{flex:1 1 0;min-width:0;}
   .ofcgroup .crow .edit-btn{width:40px;height:40px;margin-left:0;}
 }
+
+/* 4.62.0 · panel de filtros de Empresas */
+.emp-filters{margin-top:12px;border-top:1px solid var(--border);padding-top:12px;display:flex;flex-direction:column;gap:10px;}
+.emp-f-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 10px;}
+.emp-f{display:flex;flex-direction:column;gap:4px;min-width:0;}
+.emp-f-lbl{font-size:11.5px;color:var(--text2);font-weight:700;}
+.emp-f .mselect{width:100%;min-width:0;font-size:13px;padding:7px 10px;text-overflow:ellipsis;}
+.emp-f.on .mselect{border-color:var(--accent);background-color:var(--accent-light);color:var(--accent-dim);font-weight:700;}
+.emp-f-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
+.emp-chip{padding:5px 12px;font-size:12px;display:inline-flex;align-items:center;gap:6px;}
+.emp-chip .sem-dot{width:8px;height:8px;}
+.emp-f-sep{width:1px;height:20px;background:var(--border);margin:0 4px;}
+.emp-f-clear{font-size:12px;padding:5px 12px;margin-left:auto;color:var(--danger);border-color:var(--danger);}
+.emp-f-toggle{display:none;}
+@media(max-width:768px){
+  .emp-f-toggle{display:flex;width:100%;justify-content:center;gap:8px;margin-top:12px;padding:10px;font-size:14px;font-weight:700;}
+  .emp-f-toggle.on{border-color:var(--accent);color:var(--accent-dim);background:var(--accent-light);}
+  .emp-f-caret{font-size:10px;color:var(--text2);}
+  .emp-filters{display:none;}
+  .emp-filters.open{display:flex;}
+  .emp-f-grid{grid-template-columns:1fr 1fr;}
+  .emp-f .mselect{font-size:16px;padding:9px 10px;}
+  .emp-chip{padding:9px 14px;font-size:13px;}
+  .emp-f-sep{display:none;}
+  .emp-f-clear{flex:1 1 100%;margin-left:0;justify-content:center;padding:10px;}
+}
+@media(max-width:340px){.emp-f-grid{grid-template-columns:1fr;}}
 </style>
 </head>
 <body>
@@ -1501,7 +1528,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
     </div>
     <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);font-size:11px;color:var(--text3);font-family:var(--mono);display:flex;justify-content:space-between;align-items:center;">
       <span>App Comercial</span>
-      <span id="ver-pill" style="background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:1px 6px;">v4.61.0</span>
+      <span id="ver-pill" style="background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:1px 6px;">v4.62.0</span>
     </div>
   </div>
 </aside>
@@ -1594,7 +1621,7 @@ function initTheme(){
 initTheme(); // se aplica ya, antes de pintar, para que no haya destello
 
 // ── APP VERSION / UPDATE GATE ────────────────────────────────────────────────
-var APP_VERSION='4.61.0';
+var APP_VERSION='4.62.0';
 // Compares dotted versions: returns true if a < b
 function verLt(a,b){
   var pa=(''+a).split('.').map(Number),pb=(''+b).split('.').map(Number);
@@ -6069,6 +6096,7 @@ function renderEmpresas(){
           :'')+
         (empTeamFilter.length?'<span class="filter-reset" onclick="clearEmpTeamFilter()">✕ Limpiar</span>':'')+
       '</div>'+
+      buildEmpFilters()+
     '</div>'+
     '<div id="emp-results"></div>';
   renderEmpResults();
@@ -6104,6 +6132,93 @@ var empTeamMode='or'; // 'or' = any selected, 'and' = all selected
 function setEmpTeamMode(m){empTeamMode=m;renderEmpresas();}
 function toggleEmpTeamFilter(t){var i=empTeamFilter.indexOf(t);if(i>=0)empTeamFilter.splice(i,1);else empTeamFilter.push(t);renderEmpresas();}
 function clearEmpTeamFilter(){empTeamFilter=[];renderEmpresas();}
+// ── Filtros de Empresas (4.62.0): país, región, calibre, tipo, estado, Birdfood, follow up ──
+var empF={pais:'',region:'',cal:'',tipo:'',estado:'',bf:'',fu:''},empFOpen=false;
+function toggleEmpFOpen(){empFOpen=!empFOpen;renderEmpresas();}
+function empKey(v){return ((v||'')+'').trim().toLowerCase().replace(/\s+/g,' ');}
+// Calibres que compra una empresa (columna Size separada por ";"), normalizados como en el resto de la app.
+function empCals(row){
+  var out=[];
+  (((row[COL.SIZE]||'')+'')).split(';').forEach(function(seg){
+    seg=seg.trim();if(!seg)return;
+    var n=normSize(seg);
+    if(!n&&isAnyToken(seg.toLowerCase()))n='Cualquier calibre';
+    if(!n)n=seg;
+    n.split(/\s*[;·]\s*/).forEach(function(x){x=x.trim();if(x&&out.indexOf(x)<0)out.push(x);});
+  });
+  return out;
+}
+function empCalSortKey(c){var m=c.match(/\d+/);return m?('0'+('000'+m[0]).slice(-3)+c):('1'+c);}
+function empFilterCount(){var n=0;for(var k in empF)if(empF[k])n++;return n+(empTeamFilter.length?1:0);}
+function setEmpF(k,v){empF[k]=(empF[k]===v&&(k==='estado'||k==='bf'||k==='fu'))?'':v;renderEmpresas();}
+function clearEmpFilters(){for(var k in empF)empF[k]='';empTeamFilter=[];renderEmpresas();}
+// ¿La fila pasa los filtros? (except = un filtro a ignorar, para contar opciones)
+function empPasa(row,except){
+  if(empF.pais&&except!=='pais'&&empKey(row[COL.COUNTRY])!==empF.pais)return false;
+  if(empF.region&&except!=='region'&&empKey(row[COL.REGION])!==empF.region)return false;
+  if(empF.cal&&except!=='cal'&&empCals(row).indexOf(empF.cal)<0)return false;
+  if(empF.tipo&&except!=='tipo'&&getTypes(row[COL.TYPE]||'').indexOf(empF.tipo)<0)return false;
+  if(empF.estado&&except!=='estado'){var st=clientStatus(row)||'__none__';if(st!==empF.estado)return false;}
+  if(empF.bf&&except!=='bf'&&!isBF(row))return false;
+  if(empF.fu&&except!=='fu'){
+    var has=findFU((row[COL.COMPANY]||row[COL.CLIENT]||'').trim()).length>0;
+    if(empF.fu==='con'&&!has)return false;
+    if(empF.fu==='sin'&&has)return false;
+  }
+  return true;
+}
+function buildEmpFilters(){
+  // Opciones sacadas de la propia base, con cuántas empresas quedarían con los demás filtros puestos.
+  function collect(k,valsOf){
+    var m={};
+    allRows.forEach(function(r){
+      if(!empPasa(r,k))return;
+      valsOf(r).forEach(function(v){
+        var key=k==='pais'||k==='region'?empKey(v):v;if(!key)return;
+        if(!m[key])m[key]={label:((v||'')+'').trim(),n:0};
+        m[key].n++;
+      });
+    });
+    return m;
+  }
+  function sel(k,todos,m,sortKey){
+    var keys=Object.keys(m).sort(function(a,b){var x=sortKey?sortKey(a):a,y=sortKey?sortKey(b):b;return x<y?-1:x>y?1:0;});
+    if(empF[k]&&!m[empF[k]])keys.unshift(empF[k]);
+    return '<label class="emp-f'+(empF[k]?' on':'')+'"><span class="emp-f-lbl">'+todos[0]+'</span>'+
+      '<select class="mselect" onchange="setEmpF(\''+k+'\',this.value)">'+
+        '<option value="">'+todos[1]+'</option>'+
+        keys.map(function(v){var o=m[v]||{label:v,n:0};return '<option value="'+attrEsc(v)+'"'+(empF[k]===v?' selected':'')+'>'+esc(o.label)+' ('+o.n+')</option>';}).join('')+
+      '</select></label>';
+  }
+  function chip(k,v,label,dot){
+    var on=empF[k]===v;
+    return '<span class="chip emp-chip'+(on?' selected':'')+'" role="button" tabindex="0" aria-pressed="'+on+'" onclick="setEmpF(\''+k+'\',\''+v+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();this.click();}">'+
+      (dot?'<span class="sem-dot" style="background:'+dot+';"></span>':'')+label+'</span>';
+  }
+  var n=empFilterCount();
+  return '<button class="btn emp-f-toggle'+(n?' on':'')+'" aria-expanded="'+empFOpen+'" onclick="toggleEmpFOpen()">🔎 Filtros'+(n?' ('+n+')':'')+'<span class="emp-f-caret">'+(empFOpen?'▲':'▼')+'</span></button>'+
+  '<div class="emp-filters'+(empFOpen?' open':'')+'">'+
+    '<div class="emp-f-grid">'+
+      sel('pais',['País','Todos los países'],collect('pais',function(r){return [r[COL.COUNTRY]];}))+
+      sel('region',['Región','Todas las regiones'],collect('region',function(r){return [r[COL.REGION]];}))+
+      sel('cal',['Calibre que compra','Todos los calibres'],collect('cal',empCals),empCalSortKey)+
+      sel('tipo',['Tipo','Todos los tipos'],collect('tipo',function(r){return getTypes(r[COL.TYPE]||'');}))+
+    '</div>'+
+    '<div class="emp-f-chips">'+
+      '<span class="emp-f-lbl">Estado:</span>'+
+      chip('estado','activo','Activo','var(--sem-ok)')+
+      chip('estado','inactivo','Inactivo','var(--sem-bad)')+
+      chip('estado','__none__','Sin estado','var(--border2)')+
+      '<span class="emp-f-sep"></span>'+
+      '<span class="emp-f-lbl">Follow up:</span>'+
+      chip('fu','con','Con pedidos')+
+      chip('fu','sin','Sin pedidos')+
+      '<span class="emp-f-sep"></span>'+
+      chip('bf','1','🐦 Birdfood')+
+      (n?'<button class="btn emp-f-clear" onclick="clearEmpFilters()">✕ Limpiar filtros ('+n+')</button>':'')+
+    '</div>'+
+  '</div>';
+}
 function renderEmpResults(){
   var area=document.getElementById('emp-results');if(!area)return;
   var query=(empQuery||'').trim();
@@ -6133,9 +6248,12 @@ function renderEmpResults(){
       return noneMatch||realMatch;
     });
   }
-  // FU-only companies: only relevant when there's a text query and no team filter
+  // Filtros del panel (país, región, calibre, tipo, estado, Birdfood, follow up)
+  var hayF=false;for(var fk in empF)if(empF[fk])hayF=true;
+  if(hayF)dbMatches=dbMatches.filter(function(r){return empPasa(r);});
+  // FU-only companies: only relevant when there's a text query and no filters
   var fuByKey={};
-  if(qLow&&!empTeamFilter.length){
+  if(qLow&&!empTeamFilter.length&&!hayF){
     var fuMatches=fuRows.filter(function(r){var n=((r[FU.CUSTOMER]||'')+'').trim().toLowerCase();return n.indexOf(qLow)>=0||qLow.indexOf(n)>=0||sim(n,qLow)>=0.7;});
     fuMatches.forEach(function(r){var k=((r[FU.CUSTOMER]||'')+'').trim().toLowerCase();if(!fuByKey[k])fuByKey[k]=[];fuByKey[k].push(r);});
   }
@@ -6147,10 +6265,10 @@ function renderEmpResults(){
   });
   var totalShown=dbMatches.length+Object.keys(fuByKey).length;
   if(!totalShown){
-    area.innerHTML='<div class="empty"><div class="empty-icon">🏢</div><div class="empty-title">Sin resultados</div><div class="empty-sub">'+((query||empTeamFilter.length)?'Proba con otra busqueda o quita los filtros.':'No hay empresas cargadas.')+'</div></div>';
+    area.innerHTML='<div class="empty"><div class="empty-icon">🏢</div><div class="empty-title">Sin resultados</div><div class="empty-sub">'+((query||empTeamFilter.length||hayF)?'Probá con otra búsqueda o sacá algún filtro.':'No hay empresas cargadas.')+'</div>'+(empFilterCount()?'<button class="btn" style="margin-top:12px;" onclick="clearEmpFilters()">✕ Limpiar filtros</button>':'')+'</div>';
     return;
   }
-  var counter='<div style="font-size:11px;color:var(--text3);font-family:var(--mono);margin-bottom:10px;">'+dbMatches.length+' empresa'+(dbMatches.length!==1?'s':'')+(allRows.length&&(query||empTeamFilter.length)?' de '+allRows.length:'')+'</div>';
+  var counter='<div style="font-size:11px;color:var(--text3);font-family:var(--mono);margin-bottom:10px;">'+dbMatches.length+' empresa'+(dbMatches.length!==1?'s':'')+(allRows.length&&(query||empTeamFilter.length||hayF)?' de '+allRows.length:'')+'</div>';
   var html=counter;
   var CG=contactGroups(),CL=Object.keys(CG).sort();
   var DC=docsCols();
