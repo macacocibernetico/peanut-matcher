@@ -3,7 +3,7 @@
 App interna de un trader de maní (Córdoba, AR). Cruza demandas de clientes con
 ofertas de proveedores, gestiona empresas, agenda y cotizaciones.
 
-**Versión actual: 4.62.0**
+**Versión actual: 4.63.0**
 
 ---
 
@@ -299,6 +299,20 @@ desde la app.
 
 ## Historial
 
+- **4.63.0** — **Ferias y eventos en el calendario de la Agenda**: días con fondo de color + referencia al costado.
+  - Hoja nueva **"Ferias"** en la planilla principal (Desde, Hasta, Nombre, Lugar, Notas), se crea sola al
+    guardar la primera (`ensureFeriaTab`). Se lee en la sincronización junto con la Agenda (`loadFerias`).
+    Modal `#feria-modal` (`openFeria`/`saveFeria`/`deleteFeria`): nombre, desde/hasta (si "hasta" queda antes
+    se empareja con `feriaDesdeCambio`), lugar y notas opcionales.
+  - Calendario: cada día dentro de una feria lleva `.cal-cell.feria` con fondo suave del color de la feria y
+    una franja `.cal-band` con "🏛 Nombre" el primer día y cada lunes (los demás días, franja sin texto).
+    En celular la franja es una barrita de 5px del color (`--fc`).
+  - Colores: 4 tonos del tema (info, tag-ct violeta, ok, warn) asignados por orden de inicio
+    (`feriaArmarColores`), así dos ferias seguidas nunca comparten color.
+  - Referencia `feriasRefHtml(y,mo)`: tarjeta "🏛 Ferias y eventos" con las ferias que tocan el mes (color,
+    nombre, fechas "14–17 dic", lugar, notas, ✏️/🗑) y "+ Marcar". Al costado del calendario desde 1100px
+    (`.cal-layout`), debajo en pantallas chicas. El panel del día elegido también muestra la feria.
+  - Probador: 45 mediciones (5 tamaños) sin desbordes. Copia previa: `C:\pm-backup-v4.62.0`.
 - **4.62.0** — **Filtros en Empresas (Clientes)**, además del buscador y "Comercial".
   - Panel `buildEmpFilters()` debajo de "Comercial": desplegables **País**, **Región**, **Calibre que compra**
     y **Tipo** (cada opción dice cuántas empresas quedarían con los otros filtros puestos), y chips **Estado**

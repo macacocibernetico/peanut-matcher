@@ -1094,6 +1094,28 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
   .emp-f-clear{flex:1 1 100%;margin-left:0;justify-content:center;padding:10px;}
 }
 @media(max-width:340px){.emp-f-grid{grid-template-columns:1fr;}}
+
+/* 4.63.0 · ferias y eventos en el calendario */
+.cal-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start;}
+@media(min-width:1100px){.cal-layout{grid-template-columns:minmax(0,1fr) 270px;}}
+.cal-cell.feria .cal-num{color:var(--text);}
+.cal-band{font-size:11px;font-weight:700;line-height:1.4;color:var(--text);border-left:3px solid var(--info);background:var(--bg2);
+  border-radius:3px;padding:1px 5px;margin:0 -4px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.95;}
+.cal-band.cont{border-left-color:transparent!important;background:transparent;}
+.feria-ref{padding:14px;}
+.feria-ref-head{display:flex;justify-content:space-between;align-items:center;gap:8px;}
+.feria-ref-sub{font-size:12px;color:var(--text2);margin:2px 0 10px;}
+.feria-item{display:flex;align-items:flex-start;gap:8px;padding:8px 0;border-top:1px solid var(--border);}
+.feria-sw{flex:0 0 16px;height:16px;border-radius:4px;border:2px solid;margin-top:2px;}
+.feria-txt{flex:1 1 auto;min-width:0;cursor:pointer;}
+.feria-nom{font-size:13.5px;font-weight:700;color:var(--text);}
+.feria-meta{font-size:12px;color:var(--text2);margin-top:1px;}
+.feria-item .edit-btn{width:30px;height:30px;font-size:13px;border:none;background:transparent;flex:0 0 auto;}
+.feria-dia{font-size:13px;color:var(--text);border-left:4px solid var(--info);border-radius:8px;padding:8px 10px;margin-bottom:8px;cursor:pointer;}
+@media(max-width:768px){
+  .cal-band,.cal-band.cont{font-size:0;height:5px;padding:0;margin:0 -4px 2px;border-left:none;border-radius:0;background:var(--fc,var(--info));}
+  .feria-item .edit-btn{width:40px;height:40px;font-size:15px;}
+}
 </style>
 </head>
 <body>
@@ -1437,6 +1459,29 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
   </div>
 </div>
 
+<div class="modal-overlay hidden" id="feria-modal">
+  <div class="modal" style="max-width:440px;">
+    <div class="modal-header">
+      <span class="modal-title" id="feria-modal-title">Nueva feria o evento</span>
+      <span class="modal-close" onclick="closeFeria()">&#215;</span>
+    </div>
+    <div class="modal-body">
+      <div class="mfield"><label class="mfield-label" for="feria-nombre">Nombre</label><input class="minput" id="feria-nombre" placeholder="ej: SIAL París, Gulfood, ISM Colonia"></div>
+      <div class="mform-grid" style="margin-top:8px;">
+        <div class="mfield"><label class="mfield-label" for="feria-desde">Desde</label><input class="minput" id="feria-desde" type="date" onchange="feriaDesdeCambio()"></div>
+        <div class="mfield"><label class="mfield-label" for="feria-hasta">Hasta <span class="mfield-opt">si dura un día, igual</span></label><input class="minput" id="feria-hasta" type="date"></div>
+      </div>
+      <div class="mfield" style="margin-top:8px;"><label class="mfield-label" for="feria-lugar">Lugar <span class="mfield-opt">opcional</span></label><input class="minput" id="feria-lugar" placeholder="ej: París, Francia"></div>
+      <div class="mfield" style="margin-top:8px;"><label class="mfield-label" for="feria-notas">Notas <span class="mfield-opt">opcional</span></label><textarea class="mtextarea" id="feria-notas" rows="2" placeholder="Quién va, stand, reuniones..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn del hidden" id="feria-del-btn" onclick="deleteFeria()">🗑 Eliminar</button>
+      <button class="btn" onclick="closeFeria()">Cancelar</button>
+      <button class="btn primary" id="feria-save-btn" onclick="saveFeria()">💾 Guardar</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-overlay hidden" id="ofnota-modal">
   <div class="modal" style="max-width:460px;">
     <div class="modal-header">
@@ -1528,7 +1573,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
     </div>
     <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);font-size:11px;color:var(--text3);font-family:var(--mono);display:flex;justify-content:space-between;align-items:center;">
       <span>App Comercial</span>
-      <span id="ver-pill" style="background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:1px 6px;">v4.62.0</span>
+      <span id="ver-pill" style="background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:1px 6px;">v4.63.0</span>
     </div>
   </div>
 </aside>
@@ -1621,7 +1666,7 @@ function initTheme(){
 initTheme(); // se aplica ya, antes de pintar, para que no haya destello
 
 // ── APP VERSION / UPDATE GATE ────────────────────────────────────────────────
-var APP_VERSION='4.62.0';
+var APP_VERSION='4.63.0';
 // Compares dotted versions: returns true if a < b
 function verLt(a,b){
   var pa=(''+a).split('.').map(Number),pb=(''+b).split('.').map(Number);
@@ -3534,6 +3579,126 @@ function checkAgevEmpresa(){
   if(real){hint.textContent='✓ '+real;hint.className='agev-emp-hint ok';}
   else{hint.textContent='✗ No existe ese '+agevTipo.toLowerCase()+'. Elegilo de la lista.';hint.className='agev-emp-hint bad';}
 }
+// ── FERIAS Y EVENTOS (4.63.0): días marcados con fondo en el calendario ──
+// Hoja "Ferias" de la planilla principal (se crea sola al guardar la primera).
+var FERIA_TAB='Ferias';
+var FERIA_HDR=['Desde','Hasta','Nombre','Lugar','Notas'];
+var FER={DESDE:0,HASTA:1,NOMBRE:2,LUGAR:3,NOTAS:4};
+var feriaRows=[],feriaTabMissing=false,feriaIdx=null;
+// Colores suaves del tema (fondo, borde/texto). Cada feria toma siempre el mismo según su nombre.
+var FERIA_COLS=[['var(--info-light)','var(--info)'],['var(--tag-ct-bg)','var(--tag-ct-fg)'],['var(--ok-light)','var(--ok)'],['var(--warn-light)','var(--warn)']];
+// Color por orden de inicio: dos ferias seguidas nunca comparten color.
+var feriaColMap=Object.create(null);
+function feriaArmarColores(){
+  feriaColMap=Object.create(null);var n=0;
+  feriaRows.map(function(r){return {k:normHdr(r[FER.NOMBRE]||''),g:feriaRango(r)};}).filter(function(x){return x.g;})
+    .sort(function(a,b){return a.g.d-b.g.d;})
+    .forEach(function(x){if(!(x.k in feriaColMap))feriaColMap[x.k]=FERIA_COLS[(n++)%FERIA_COLS.length];});
+}
+function feriaColor(nombre){return feriaColMap[normHdr(nombre||'')]||FERIA_COLS[0];}
+// Rango [desde,hasta] como Date (hasta >= desde). null si la fecha "desde" no sirve.
+function feriaRango(r){
+  var d=parseDMY(r[FER.DESDE]);if(!d)return null;
+  var h=parseDMY(r[FER.HASTA])||d;if(h<d)h=d;
+  return {d:d,h:h};
+}
+async function loadFerias(){
+  feriaRows=[];feriaTabMissing=false;
+  if(!tok)return;
+  try{
+    var r=await fetch('https://sheets.googleapis.com/v4/spreadsheets/'+cfg.sheetId+'/values/'+encodeURIComponent(FERIA_TAB+'!A1:E2000'),{headers:{Authorization:'Bearer '+tok}});
+    if(r.status===400||r.status===404){feriaTabMissing=true;return;}
+    if(!r.ok)return;
+    var d=await r.json();var all=d.values||[];
+    if(!all.length){feriaTabMissing=true;return;}
+    feriaRows=all.slice(1).map(function(row,i){row._sheetRow=i+2;return row;}).filter(function(row){return row[FER.NOMBRE]&&feriaRango(row);});
+    feriaArmarColores();
+  }catch(e){console.warn('Ferias:',e);}
+}
+async function ensureFeriaTab(){
+  if(!feriaTabMissing)return true;
+  try{
+    var r=await fetch('https://sheets.googleapis.com/v4/spreadsheets/'+cfg.sheetId+':batchUpdate',{method:'POST',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({requests:[{addSheet:{properties:{title:FERIA_TAB}}}]})});
+    if(!r.ok){var t=await r.text();if(t.indexOf('already exists')<0)return false;}
+    var h=await fetch('https://sheets.googleapis.com/v4/spreadsheets/'+cfg.sheetId+'/values/'+encodeURIComponent(FERIA_TAB+'!A1:E1')+'?valueInputOption=USER_ENTERED',{method:'PUT',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({values:[FERIA_HDR]})});
+    if(!h.ok)return false;
+    feriaTabMissing=false;return true;
+  }catch(e){console.warn('ensureFeriaTab:',e);return false;}
+}
+function openFeria(idx,fechaPref){
+  feriaIdx=(idx===undefined||idx===null||idx===''||isNaN(idx))?null:parseInt(idx);
+  var row=feriaIdx!==null?feriaRows[feriaIdx]:null;
+  document.getElementById('feria-modal-title').textContent=row?'Editar feria o evento':'Nueva feria o evento';
+  var d0=row?row[FER.DESDE]:(fechaPref||fmtDMY(new Date()));
+  document.getElementById('feria-nombre').value=row?(row[FER.NOMBRE]||''):'';
+  document.getElementById('feria-desde').value=dmyToIso(d0);
+  document.getElementById('feria-hasta').value=dmyToIso(row?(row[FER.HASTA]||row[FER.DESDE]):d0);
+  document.getElementById('feria-lugar').value=row?(row[FER.LUGAR]||''):'';
+  document.getElementById('feria-notas').value=row?(row[FER.NOTAS]||''):'';
+  document.getElementById('feria-del-btn').classList.toggle('hidden',feriaIdx===null);
+  document.getElementById('feria-modal').classList.remove('hidden');
+  setTimeout(function(){document.getElementById('feria-nombre').focus();},120);
+}
+// Si "hasta" quedó antes que "desde", lo empareja.
+function feriaDesdeCambio(){
+  var de=document.getElementById('feria-desde').value,ha=document.getElementById('feria-hasta');
+  if(de&&(!ha.value||ha.value<de))ha.value=de;
+}
+function closeFeria(){document.getElementById('feria-modal').classList.add('hidden');}
+async function saveFeria(){
+  if(!(await guardToken()))return;
+  var nombre=document.getElementById('feria-nombre').value.trim();
+  var deIso=document.getElementById('feria-desde').value.trim(),haIso=document.getElementById('feria-hasta').value.trim()||deIso;
+  if(!nombre||!deIso){toast('Completá el nombre y la fecha de inicio');return;}
+  if(haIso<deIso){toast('La fecha "hasta" no puede ser antes que "desde"');return;}
+  var fila=[isoToDmy(deIso),isoToDmy(haIso),nombre,document.getElementById('feria-lugar').value.trim(),document.getElementById('feria-notas').value.trim()];
+  var btn=document.getElementById('feria-save-btn');btn.textContent='Guardando...';btn.disabled=true;prog(true);
+  var ok=false;
+  if(await ensureFeriaTab()){
+    try{
+      var row=feriaIdx!==null?feriaRows[feriaIdx]:null,rr;
+      if(row&&row._sheetRow){
+        rr=await fetch('https://sheets.googleapis.com/v4/spreadsheets/'+cfg.sheetId+'/values/'+encodeURIComponent(FERIA_TAB+'!A'+row._sheetRow+':E'+row._sheetRow)+'?valueInputOption=USER_ENTERED',{method:'PUT',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({values:[fila]})});
+      }else{
+        rr=await fetch('https://sheets.googleapis.com/v4/spreadsheets/'+cfg.sheetId+'/values/'+encodeURIComponent(FERIA_TAB+'!A:E')+':append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS',{method:'POST',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({values:[fila]})});
+      }
+      ok=rr.ok;
+    }catch(e){console.warn(e);}
+  }
+  prog(false);btn.textContent='💾 Guardar';btn.disabled=false;
+  if(ok){await loadFerias();closeFeria();renderAgenda();toast('✓ Feria guardada');}
+  else toast('No se pudo guardar. ¿Tenés permiso de edición en la planilla?');
+}
+async function deleteFeria(idx){
+  if(idx!==undefined&&idx!==null&&!isNaN(idx))feriaIdx=parseInt(idx);
+  if(feriaIdx===null)return;
+  if(!(await guardToken()))return;
+  var row=feriaRows[feriaIdx];
+  if(!row||!row._sheetRow){toast('Sincronizá antes de eliminar');return;}
+  if(!confirm('¿Eliminar «'+((row[FER.NOMBRE]||'')+'').trim()+'» del calendario?'))return;
+  var gid=await getTabGid(FERIA_TAB);
+  if(gid===null){toast('No pude ubicar la hoja Ferias');return;}
+  prog(true);var ok=false;
+  try{
+    var r=await fetch('https://sheets.googleapis.com/v4/spreadsheets/'+cfg.sheetId+':batchUpdate',{method:'POST',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({requests:[{deleteDimension:{range:{sheetId:gid,dimension:'ROWS',startIndex:row._sheetRow-1,endIndex:row._sheetRow}}}]})});
+    ok=r.ok;
+  }catch(e){console.warn(e);}
+  prog(false);
+  if(ok){await loadFerias();closeFeria();renderAgenda();toast('✓ Feria eliminada');}
+  else toast('No se pudo eliminar');
+}
+// Ferias que tocan un día (Date), en orden por inicio.
+function feriasDelDia(d){
+  var t=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();
+  return feriaRows.map(function(r,i){return {r:r,i:i,g:feriaRango(r)};}).filter(function(x){return x.g&&x.g.d.getTime()<=t&&x.g.h.getTime()>=t;})
+    .sort(function(a,b){return a.g.d-b.g.d;});
+}
+function feriaFechas(g){
+  var d=g.d,h=g.h,dd=String(d.getDate()),mm=MESES[d.getMonth()].slice(0,3).toLowerCase();
+  if(d.getTime()===h.getTime())return dd+' '+mm;
+  if(d.getMonth()===h.getMonth()&&d.getFullYear()===h.getFullYear())return dd+'–'+h.getDate()+' '+mm;
+  return dd+' '+mm+' – '+h.getDate()+' '+MESES[h.getMonth()].slice(0,3).toLowerCase();
+}
 var AGEV_PERSONAS=['Adol','Feli','Manu'];
 var agendaEvRows=[],agendaEvTabMissing=false,agendaEvHdrOk=true;
 async function loadAgendaEv(){
@@ -3769,15 +3934,23 @@ function renderAgendaEventos(){
   var head=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'].map(function(d){return '<div class="cal-dow">'+d+'</div>';}).join('');
   var cells='';
   for(var c=0;c<semanas*7;c++){
+    var c2=c;
     var d=new Date(inicio.getFullYear(),inicio.getMonth(),inicio.getDate()+c);
     var dmy=fmtDMY(d),evs=porDia[dmy]||[];
-    var cls='cal-cell'+(d.getMonth()!==mo?' fuera':'')+(dmy===hoyDmy?' hoy':'')+(dmy===agendaDiaSel?' sel':'');
+    var fers=feriasDelDia(d);
+    var cls='cal-cell'+(d.getMonth()!==mo?' fuera':'')+(dmy===hoyDmy?' hoy':'')+(dmy===agendaDiaSel?' sel':'')+(fers.length?' feria':'');
+    var fstyle=fers.length?' style="background:'+feriaColor(fers[0].r[FER.NOMBRE])[0]+';"':'';
+    // franja con el nombre: el primer día de la feria y cada lunes en que sigue
+    var bands=fers.map(function(x){
+      var c=feriaColor(x.r[FER.NOMBRE]),ini=x.g.d.getTime()===d.getTime()||d.getDay()===1||c2===0;
+      return '<div class="cal-band'+(ini?'':' cont')+'" style="--fc:'+c[1]+';border-left-color:'+c[1]+';" title="'+attrEsc(x.r[FER.NOMBRE]+' · '+feriaFechas(x.g)+(x.r[FER.LUGAR]?' · '+x.r[FER.LUGAR]:''))+'">'+(ini?'🏛 '+esc(x.r[FER.NOMBRE]):'&nbsp;')+'</div>';
+    }).join('');
     var pills=evs.slice(0,3).map(function(x){
       return '<div class="cal-pill" style="border-left-color:'+persColor(x.r[AGEV.PERSONA])+';" title="'+attrEsc((x.r[AGEV.HORA]?x.r[AGEV.HORA]+' · ':'')+x.r[AGEV.TITULO]+' · '+x.r[AGEV.PERSONA])+'">'+
         (x.r[AGEV.HORA]?'<b>'+esc(x.r[AGEV.HORA])+'</b> ':'')+esc(x.r[AGEV.TITULO])+'</div>';
     }).join('');
-    cells+='<div class="'+cls+'" data-d="'+dmy+'" onclick="agendaSelDia(this.dataset.d)">'+
-      '<div class="cal-num">'+d.getDate()+'</div>'+
+    cells+='<div class="'+cls+'"'+fstyle+' data-d="'+dmy+'" onclick="agendaSelDia(this.dataset.d)">'+
+      '<div class="cal-num">'+d.getDate()+'</div>'+bands+
       '<div class="cal-pills">'+pills+(evs.length>3?'<div class="cal-more">+'+(evs.length-3)+' más</div>':'')+'</div>'+
       (evs.length?'<div class="cal-dots">'+evs.slice(0,4).map(function(x){return '<span style="background:'+persColor(x.r[AGEV.PERSONA])+';"></span>';}).join('')+'</div>':'')+
     '</div>';
@@ -3791,6 +3964,7 @@ function renderAgendaEventos(){
         '<div class="card-title" style="margin:0;">'+(ds?DIAS_SEM[ds.getDay()]+' '+agendaDiaSel:agendaDiaSel)+(agendaDiaSel===hoyDmy?' <span style="font-size:11px;color:var(--accent);">· hoy</span>':'')+'</div>'+
         '<button class="btn" data-d="'+agendaDiaSel+'" onclick="openAgendaEv(null,this.dataset.d)">+ Agregar evento este día</button>'+
       '</div>'+
+      (ds?feriasDelDia(ds).map(function(x){var c=feriaColor(x.r[FER.NOMBRE]);return '<div class="feria-dia" style="background:'+c[0]+';border-left-color:'+c[1]+';" data-i="'+x.i+'" onclick="openFeria(this.dataset.i)">🏛 <b>'+esc(x.r[FER.NOMBRE])+'</b> · '+feriaFechas(x.g)+(x.r[FER.LUGAR]?' · '+esc(x.r[FER.LUGAR]):'')+'</div>';}).join(''):'')+
       (lst.length?lst.map(agendaEvFila).join(''):'<div class="agev-empty">No hay eventos'+(agendaFiltroPersona?' de '+esc(agendaFiltroPersona):'')+' este día.</div>')+
     '</div>';
   }
@@ -3805,6 +3979,7 @@ function renderAgendaEventos(){
       '<div class="chips-wrap" style="margin-top:10px;">'+chips+'</div>'+
     '</div>'+
     (agendaEvTabMissing?'<div class="info-banner">Todavía no hay hoja "Agenda" en la planilla — se crea sola al guardar el primer evento.</div>':'')+
+    '<div class="cal-layout">'+
     '<div class="card cal-card">'+
       '<div class="cal-nav">'+
         '<button class="btn" onclick="agendaMesMove(-1)" title="Mes anterior">‹</button>'+
@@ -3814,7 +3989,34 @@ function renderAgendaEventos(){
       '</div>'+
       '<div class="cal-grid">'+head+cells+'</div>'+
     '</div>'+
+    feriasRefHtml(y,mo)+
+    '</div>'+
     panel;
+}
+
+// Referencia de ferias/eventos que tocan el mes que se ve (al costado del calendario).
+function feriasRefHtml(y,mo){
+  var ini=new Date(y,mo,1).getTime(),fin=new Date(y,mo+1,0).getTime();
+  var l=feriaRows.map(function(r,i){return {r:r,i:i,g:feriaRango(r)};}).filter(function(x){return x.g&&x.g.d.getTime()<=fin&&x.g.h.getTime()>=ini;})
+    .sort(function(a,b){return a.g.d-b.g.d;});
+  return '<div class="card feria-ref">'+
+    '<div class="feria-ref-head"><div class="card-title" style="margin:0;">🏛 Ferias y eventos</div>'+
+      '<button class="btn" onclick="openFeria(null,agendaDiaSel)">+ Marcar</button></div>'+
+    '<div class="feria-ref-sub">'+MESES[mo]+' '+y+'</div>'+
+    (l.length?l.map(function(x){
+      var c=feriaColor(x.r[FER.NOMBRE]);
+      return '<div class="feria-item">'+
+        '<span class="feria-sw" style="background:'+c[0]+';border-color:'+c[1]+';"></span>'+
+        '<div class="feria-txt" data-i="'+x.i+'" onclick="openFeria(this.dataset.i)" role="button" tabindex="0" onkeydown="if(event.key===\'Enter\')this.click()">'+
+          '<div class="feria-nom">'+esc(x.r[FER.NOMBRE])+'</div>'+
+          '<div class="feria-meta">'+feriaFechas(x.g)+(x.r[FER.LUGAR]?' · '+esc(x.r[FER.LUGAR]):'')+'</div>'+
+          (x.r[FER.NOTAS]?'<div class="feria-meta">'+esc(x.r[FER.NOTAS])+'</div>':'')+
+        '</div>'+
+        '<span class="edit-btn" data-i="'+x.i+'" onclick="openFeria(this.dataset.i)" title="Editar">✏️</span>'+
+        '<span class="edit-btn del" data-i="'+x.i+'" onclick="deleteFeria(this.dataset.i)" title="Eliminar">🗑</span>'+
+      '</div>';
+    }).join(''):'<div class="agev-empty">No hay ferias marcadas este mes. Tocá <b>+ Marcar</b> para agregar una (por ejemplo SIAL, Gulfood o ISM): los días quedan con el fondo de color.</div>')+
+  '</div>';
 }
 
 // ── OPORTUNIDADES: UI ───────────────────────────────────────────────────────
@@ -4967,6 +5169,7 @@ async function loadSheetData(){
     await loadDescartes();
     await loadCalcTabs(); // pestañas de la calculadora (pueden estar en otro Sheet)
     await loadAgendaEv(); // eventos/recordatorios del calendario del equipo
+    await loadFerias();   // ferias/eventos marcados con fondo en el calendario
     await loadSuppliers(); // Database suppliers (pestaña de Empresas)
     setStatus('ok',allRows.length+' clientes · '+fuRows.length+' follow ups');
     document.getElementById('last-sync').textContent='Sync '+new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'});
