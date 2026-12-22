@@ -3,7 +3,7 @@
 App interna de un trader de maní (Córdoba, AR). Cruza demandas de clientes con
 ofertas de proveedores, gestiona empresas, agenda y cotizaciones.
 
-**Versión actual: 4.64.0**
+**Versión actual: 4.65.0**
 
 ---
 
@@ -298,6 +298,10 @@ desde la app.
 ---
 
 ## Historial
+
+### 4.65.0 — Estado "Difundido" en Demandas
+- Nuevo estado del semáforo `Difundido` (color `--tag-ct-fg`, violeta): la demanda ya se difundió a proveedores. Se elige en el modal de estado, en las líneas de la ficha y aparece en el filtro "Interés".
+- Solo en Demandas (en Ofertas a clientes no se ofrece; si una fila lo tiene se sigue viendo). `semaforoOf` reconoce "difund…". Tests en `orden-demandas.js` (20).
 
 ### 4.64.0 — Pasada responsive completa
 - Probador (`tools/responsive-harness.html`) ampliado: ERP (las 6 pestañas con datos de ejemplo vía `ERP._demo`), Empresas con filtros abiertos, ferias en la Agenda y modales de feria (nueva/editar), proveedor, notas y semáforo por calibre.

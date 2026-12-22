@@ -1581,7 +1581,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
     </div>
     <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);font-size:11px;color:var(--text3);font-family:var(--mono);display:flex;justify-content:space-between;align-items:center;">
       <span>App Comercial</span>
-      <span id="ver-pill" style="background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:1px 6px;">v4.64.0</span>
+      <span id="ver-pill" style="background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:1px 6px;">v4.65.0</span>
     </div>
   </div>
 </aside>
@@ -1674,7 +1674,7 @@ function initTheme(){
 initTheme(); // se aplica ya, antes de pintar, para que no haya destello
 
 // ── APP VERSION / UPDATE GATE ────────────────────────────────────────────────
-var APP_VERSION='4.64.0';
+var APP_VERSION='4.65.0';
 // Compares dotted versions: returns true if a < b
 function verLt(a,b){
   var pa=(''+a).split('.').map(Number),pb=(''+b).split('.').map(Number);
@@ -4756,23 +4756,25 @@ var SEMAFORO=[
   {val:'Cerrado',color:'var(--sem-ok)',label:'Cerrado'},
   {val:'Inactivo',color:'var(--sem-bad)',label:'Inactivo'},
   {val:'Consulta de precios',color:'var(--info)',label:'Consulta de precios'},
-  {val:'Demanda auténtica',color:'var(--sem-warn)',label:'Demanda auténtica'}
+  {val:'Demanda auténtica',color:'var(--sem-warn)',label:'Demanda auténtica'},
+  {val:'Difundido',color:'var(--tag-ct-fg)',label:'Difundido'} // 4.65.0: la demanda ya se difundió a proveedores
 ];
 // El apartado "Ofertas a clientes" no tiene "demandas" ni "consultas de precios":
 //  - "Demanda auténtica" se muestra y guarda como "En conversación" (como siempre).
-//  - "Consulta de precios" no se ofrece (si una fila vieja ya lo tiene, se sigue viendo).
+//  - "Consulta de precios" y "Difundido" no se ofrecen (si una fila vieja ya lo tiene, se sigue viendo).
 function semVariant(s){
   if(s.val==='Demanda auténtica'&&view==='ofcli')return {val:'En conversación',color:s.color,label:'En conversación'};
   return s;
 }
 // Opciones que se pueden ELEGIR en el apartado actual (chips, filtro, modal de estado).
 function semOpts(){
-  return SEMAFORO.filter(function(s){return !(view==='ofcli'&&s.val==='Consulta de precios');}).map(semVariant);
+  return SEMAFORO.filter(function(s){return !(view==='ofcli'&&(s.val==='Consulta de precios'||s.val==='Difundido'));}).map(semVariant);
 }
 function semByVal(v){for(var i=0;i<SEMAFORO.length;i++){var s=semVariant(SEMAFORO[i]);if(SEMAFORO[i].val===v||s.val===v)return s;}return null;}
 function semaforoOf(txt){
   var t=(txt||'').toString().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''); // sin tildes
   if(t.indexOf('consulta')>=0)return semByVal('Consulta de precios');
+  if(t.indexOf('difund')>=0)return semByVal('Difundido');
   if(t.indexOf('inact')>=0)return semByVal('Inactivo');
   // "En conversación" (nombre viejo) y "Demanda auténtica" son el mismo estado
   if(t.indexOf('conversa')>=0||t.indexOf('autentic')>=0)return semByVal('Demanda auténtica');
